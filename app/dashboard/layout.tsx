@@ -63,8 +63,8 @@ export default function DashboardLayout({
       <header className="relative z-10 mb-6 border-b border-white/5 pb-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="h-10 w-1.5 shrink-0 rounded-full bg-red-600 shadow-[0_0_15px_rgba(220,38,38,0.5)]" />
-            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-red-600/40 bg-neutral-900 shadow-[0_0_15px_rgba(220,38,38,0.2)]">
+            <div className="h-10 w-1.5 shrink-0 rounded-full bg-red-600 shadow-[0_0_15px_var(--accent-glow)]" />
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-red-600/40 bg-neutral-900 shadow-[0_0_15px_var(--accent-glow)]">
               <Image
                 src={generateUserAvatar(userStore?.name || "User")}
                 alt={userStore?.name || "Account"}

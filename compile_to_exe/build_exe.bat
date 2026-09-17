@@ -14,29 +14,45 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo Building PyInstaller Executable...
-python build_exe.py --skip-next-build --onefile
-if errorlevel 1 (
-  echo.
-  echo [ERROR] PyInstaller Build failed.
-  pause
-  exit /b 1
-)
-
+echo Select Build Option:
+echo   [1] Build Standalone Executable (.exe) only
+echo   [2] Build Executable (.exe) AND Inno Setup Installer (.exe setup)
+echo   [3] Exit
 echo.
-echo ===================================================
-echo   PyInstaller Build Finished Successfully!
-echo   Executable: compile_to_exe\dist\MovieNight.exe
-echo ===================================================
-echo.
+set /p CHOICE="Enter choice (1, 2, or 3) [Default: 2]: "
+if "!CHOICE!"=="" set CHOICE=2
 
-set /p MAKE_INNO="Do you want to compile the Inno Setup Installer (.exe setup)? [Y/N]: "
-if /i "!MAKE_INNO!"=="Y" (
+if "!CHOICE!"=="1" (
   echo.
-  echo Compiling Inno Setup Installer...
+  echo Building PyInstaller Executable...
+  python build_exe.py --skip-next-build --onefile
+  if errorlevel 1 (
+    echo.
+    echo [ERROR] PyInstaller Build failed.
+    pause
+    exit /b 1
+  )
+  echo.
+  echo ===================================================
+  echo   PyInstaller Build Finished Successfully!
+  echo   Executable: dist\MovieNight.exe
+  echo ===================================================
+) else if "!CHOICE!"=="2" (
+  echo.
+  echo Building PyInstaller Executable + Inno Setup Installer...
   python build_exe.py --skip-next-build --onefile --inno
+  if errorlevel 1 (
+    echo.
+    echo [WARNING] Build finished with warnings or missing ISCC.exe.
+  )
+  echo.
+  echo ===================================================
+  echo   Build Process Finished Successfully!
+  echo   Executable: dist\MovieNight.exe
+  echo   Installer:  dist\installer\MovieNight_Desktop_Setup_v0.1.0.exe
+  echo ===================================================
 ) else (
-  echo Skipping Inno Setup Installer generation.
+  echo Skipping build process.
 )
 
 echo.

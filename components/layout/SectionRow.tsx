@@ -52,7 +52,7 @@ export default function SectionRow({ title, movies, seeAllHref }: Props) {
     <section className="relative px-4 py-7 group/row">
       <div className="flex items-end justify-between gap-4 mb-3 md:mb-4">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="w-1 h-7 md:h-8 rounded-full bg-red-600 shadow-[0_0_12px_rgba(220,38,38,0.55)] shrink-0" />
+          <span className="w-1 h-7 md:h-8 rounded-full bg-red-600 shadow-[0_0_12px_var(--accent-glow)] shrink-0" />
           <h2 className="text-2xl md:text-3xl lg:text-[2.1rem] text-white tracking-wide truncate">
             {title}
           </h2>

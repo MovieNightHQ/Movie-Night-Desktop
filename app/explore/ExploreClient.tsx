@@ -154,8 +154,8 @@ export default function ExploreClient() {
             height: 18px;
             border-radius: 50%;
             border: 2px solid #050505;
-            background: #e50914;
-            box-shadow: 0 0 10px rgba(229,9,20,0.5);
+            background: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-glow);
             transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
           }
           .custom-slider::-webkit-slider-thumb:hover {
@@ -182,7 +182,7 @@ export default function ExploreClient() {
       <div className="mb-8 border-b border-white/5 pb-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-1.5 h-10 bg-red-600 rounded-full shadow-[0_0_15px_rgba(220,38,38,0.5)] shrink-0" />
+            <div className="w-1.5 h-10 bg-red-600 rounded-full shadow-[0_0_15px_var(--accent-glow)] shrink-0" />
             <div>
               <h1
                 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-wider leading-none text-white"
@@ -462,7 +462,7 @@ export default function ExploreClient() {
                 }}
                 className="custom-slider"
                 style={{
-                  background: `linear-gradient(to right, #e50914 ${
+                  background: `linear-gradient(to right, var(--accent-color) ${
                     ((year - 1900) / (currentYear - 1900)) * 100
                   }%, #2a2a2a ${((year - 1900) / (currentYear - 1900)) * 100}%)`,
                 }}
@@ -496,7 +496,7 @@ export default function ExploreClient() {
                 }}
                 className="custom-slider"
                 style={{
-                  background: `linear-gradient(to right, #e50914 ${
+                  background: `linear-gradient(to right, var(--accent-color) ${
                     (minRating / 10) * 100
                   }%, #2a2a2a ${(minRating / 10) * 100}%)`,
                 }}

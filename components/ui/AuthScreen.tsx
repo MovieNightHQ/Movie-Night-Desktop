@@ -87,7 +87,7 @@ export default function AuthScreen({
             <div className="relative border-b border-neutral-800/80 px-3 pt-3 sm:px-4">
               <div className="mb-3 flex items-center gap-3 px-1 lg:hidden">
                 <Link href="/home" className="flex items-center gap-3">
-                  <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-red-600/40 bg-black shadow-[0_0_15px_rgba(220,38,38,0.3)]">
+                  <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-red-600/40 bg-black shadow-[0_0_15px_var(--accent-glow)]">
                     <Image
                       src="/favicon.png"
                       alt="Movie Night"
@@ -195,7 +195,7 @@ export default function AuthScreen({
                     key={item.label}
                     className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-neutral-400 transition-colors hover:bg-neutral-900/80 hover:text-white"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-red-600/30 bg-black text-red-500 shadow-[0_0_15px_rgba(220,38,38,0.2)]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-red-600/30 bg-black text-red-500 shadow-[0_0_15px_var(--accent-glow)]">
                       <Icon size={14} />
                     </span>
                     <span className="flex min-w-0 flex-col">

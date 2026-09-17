@@ -43,6 +43,10 @@
   --font-bebas: var(--font-bebas);
   --font-roboto: var(--font-roboto);
 
+  --color-red-50: var(--accent-color);
+  --color-red-100: var(--accent-color);
+  --color-red-200: var(--accent-color);
+  --color-red-300: var(--accent-color);
   --color-red-400: var(--accent-color);
   --color-red-500: var(--accent-color);
   --color-red-600: var(--accent-color);
@@ -50,6 +54,18 @@
   --color-red-800: var(--accent-hover);
   --color-red-900: var(--accent-hover);
   --color-red-950: var(--accent-hover);
+
+  --color-rose-50: var(--accent-color);
+  --color-rose-100: var(--accent-color);
+  --color-rose-200: var(--accent-color);
+  --color-rose-300: var(--accent-color);
+  --color-rose-400: var(--accent-color);
+  --color-rose-500: var(--accent-color);
+  --color-rose-600: var(--accent-color);
+  --color-rose-700: var(--accent-hover);
+  --color-rose-800: var(--accent-hover);
+  --color-rose-900: var(--accent-hover);
+  --color-rose-950: var(--accent-hover);
 }
 
 html,
