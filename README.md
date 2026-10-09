@@ -2,22 +2,35 @@
 
   <img src="public/favicon.png" alt="Movie Night Logo" width="100" height="100" />
 
-  # 🎬 Movie Night Desktop
+  <h1>🎬 Movie Night Desktop</h1>
 
-  **The Cinema Experience, Reimagined for Windows.**
+  <p><strong>The Cinema Experience, Reimagined for Windows.</strong></p>
 
-  A fast, native Windows desktop application for exploring movies, TV series, actor biographies, custom playlists, and AI recommendations. Built with **Next.js 16**, **React 19**, **Tailwind CSS v4**, and packaged into a standalone `.exe` with **Python 3.10+**, **PyWebView**, and **PyInstaller**.
+  <p>A fast, native Windows desktop application for exploring movies, TV series, actor biographies, custom playlists, and AI recommendations. Built with <strong>Next.js 16</strong>, <strong>React 19</strong>, <strong>Tailwind CSS v4</strong>, and packaged into a standalone <code>.exe</code> with <strong>Python 3.10+</strong>, <strong>PyWebView</strong>, and <strong>PyInstaller</strong>.</p>
 
   [![Next.js](https://img.shields.io/badge/Next.js-16.0-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
   [![React](https://img.shields.io/badge/React-19.0-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
   [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
   [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python)](https://python.org)
   [![Windows](https://img.shields.io/badge/Platform-Windows_10%2F11-0078D6?style=for-the-badge&logo=windows)](https://microsoft.com)
-  [![License](https://img.shields.io/badge/License-MIT-red?style=for-the-badge)](LICENSE)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-8B5CF6?style=for-the-badge)](LICENSE)
 
-  [Features](#-key-features) • [Ecosystem](#-movie-night-ecosystem) • [Deep Dive](#-deep-dive-into-features--modules) • [Setup](#-quick-start--setup) • [Build Guide](#-building-the-exe-executable) • [Hotkeys](#-keyboard-shortcuts)
+  [Features](#-key-features) • [Ecosystem](#-movie-night-ecosystem) • [Setup](#-quick-start--setup) • [Build](#-building-the-single-file-executable-exe) • [Hotkeys](#-keyboard-shortcuts)
 
 </div>
+
+<details>
+  <summary><strong>📚 On this page</strong></summary>
+
+  - [Ecosystem](#-movie-night-ecosystem)
+  - [Key features](#-key-features)
+  - [Architecture](#-technical-architecture)
+  - [Run locally](#-quick-start--setup)
+  - [Build the Windows executable](#-building-the-single-file-executable-exe)
+  - [Keyboard shortcuts](#-keyboard-shortcuts)
+  - [License](#-license)
+
+</details>
 
 ---
 
@@ -29,13 +42,15 @@
 
 ## 🌟 Movie Night Ecosystem
 
-Movie Night Desktop is part of the **Movie Night Ecosystem**, designed to provide a unified cinema browsing experience across platforms:
+Movie Night Desktop is part of the **MovieNightHQ ecosystem**, designed to make discovering and organizing what to watch easy across platforms:
 
 | Platform | Repository Link | Description |
 | :--- | :--- | :--- |
-| 🌐 **Web App** | [Movie-Night Website](https://github.com/Abdo-omran2206/Movie-Night) | Web version accessible from any web browser. |
-| 📱 **Mobile App** | [Movie-Night-App Mobile](https://github.com/Abdo-omran2206/Movie-Night-App) | Cross-platform mobile app for iOS and Android. |
+| 🌐 **Web App** | [Movie-Night](https://github.com/MovieNightHQ/Movie-Night) | Discover movies and shows from any web browser. |
+| 📱 **Mobile App** | [Movie-Night-App](https://github.com/MovieNightHQ/Movie-Night-App) | Cross-platform app for iOS and Android. |
 | 🖥️ **Desktop App** | **Movie-Night-Desktop** *(This Repo)* | Standalone native Windows app with keyboard hotkeys & single `.exe` bundle. |
+
+Together, these projects connect movie discovery, personal watchlists, and content management in one shared entertainment experience.
 
 ---
 
@@ -123,7 +138,7 @@ graph TD
 
 ### 1️⃣ Prerequisites
 Make sure you have the following installed:
-- [Node.js](https://nodejs.org/) (v18.0.0 or higher)
+- [Node.js](https://nodejs.org/) (v20.9 or higher)
 - [Python 3.10+](https://python.org/)
 - [Git](https://git-scm.com/)
 
@@ -133,8 +148,8 @@ Clone the repository and install Node & Python dependencies:
 
 ```bash
 # Clone the repository
-git clone https://github.com/Abdo-omran2206/Movie-night-Desktop.git
-cd Movie-night-Desktop
+git clone https://github.com/MovieNightHQ/Movie-Night-Desktop.git
+cd Movie-Night-Desktop
 
 # Install Next.js dependencies
 npm install
@@ -202,11 +217,13 @@ build_all.bat
 Developed with ❤️ by **[Abdo Omran](https://github.com/Abdo-omran2206)**
 
 - **GitHub**: [@Abdo-omran2206](https://github.com/Abdo-omran2206)
-- **Web Project**: [Movie-Night](https://github.com/Abdo-omran2206/Movie-Night)
-- **Mobile Project**: [Movie-Night-App](https://github.com/Abdo-omran2206/Movie-Night-App)
+- **Web Project**: [Movie-Night](https://github.com/MovieNightHQ/Movie-Night)
+- **Mobile Project**: [Movie-Night-App](https://github.com/MovieNightHQ/Movie-Night-App)
 
 ---
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE) — see the LICENSE file for details.
+Movie Night Desktop is open source under the [MIT License](./LICENSE). You may use, copy, modify, distribute, sublicense, and sell the software, provided the copyright and permission notice are included with copies or substantial portions. The software is provided **“as is,” without warranty**, and the authors are not liable for claims or damages. See the [full license text](./LICENSE).
+
+This license applies to this repository; third-party libraries, APIs, movie data, artwork, and trademarks remain subject to their owners' terms. This product uses the TMDB API but is not endorsed or certified by TMDB.
