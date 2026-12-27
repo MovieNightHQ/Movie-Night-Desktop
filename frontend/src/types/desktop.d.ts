@@ -23,9 +23,20 @@ export type DesktopApi = {
   onFindRequested: (callback: () => void) => () => void
 }
 
+export type PyWebViewApi = {
+  minimize?: () => Promise<void> | void
+  close_window?: () => Promise<void> | void
+  toggle_fullscreen?: () => Promise<void> | void
+  open_external?: (url: string) => Promise<void> | void
+  app_info?: () => Promise<{ name: string; version: string; mode: string }>
+}
+
 declare global {
   interface Window {
     desktop?: DesktopApi
+    pywebview?: {
+      api?: PyWebViewApi
+    }
   }
 }
 

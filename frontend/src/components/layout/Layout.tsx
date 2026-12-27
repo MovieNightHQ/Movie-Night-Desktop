@@ -5,6 +5,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 import ToastProvider from "@/components/ui/ToastProvider";
 import AnnouncementBanner from "@/components/ui/AnnouncementBanner";
 import DesktopSidebar from "@/components/ui/DesktopSidebar";
+import DesktopTopbar from "@/components/ui/DesktopTopbar";
 import ForceUpdateScreen from "@/components/ui/ForceUpdateScreen";
 import KeyboardShortcutsModal from "@/components/ui/KeyboardShortcutsModal";
 import MaintenanceScreen from "@/components/ui/MaintenanceScreen";
@@ -42,7 +43,8 @@ export default function Layout() {
         />
       ) : (
         <SkeletonTheme baseColor="#1a1a1a" highlightColor="#333">
-          <div className="h-screen w-full max-w-full overflow-hidden flex flex-col bg-black text-white">
+          <div className="relative h-screen w-full max-w-full overflow-hidden flex flex-col bg-black text-white">
+            <DesktopTopbar />
             <div className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
               <DesktopSidebar
                 onOpenQuickSearch={() => setQuickSearchOpen(true)}
