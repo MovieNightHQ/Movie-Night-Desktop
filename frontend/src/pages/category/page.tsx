@@ -1,8 +1,9 @@
 import { useEffect } from "react";
+import { FaClapperboard, FaFilm, FaTv } from "react-icons/fa6";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import MediaGrid from "@/components/ui/MediaGrid";
 import Pagination from "@/components/ui/Pagination";
-import { CategoryPageSkeleton } from "@/components/Skeleton/Skeleton";
+import { categories } from "@/constant/main";
 import { useCategoryCatalog } from "@/hooks/useCategoryCatalog";
 import { routes } from "@/lib/routes";
 import { scrollMainToTop } from "@/lib/scroll";
@@ -31,88 +32,123 @@ export default function CategoryPage() {
     navigate(routes.category(category || "popular", { page, type }));
   };
 
-  if (loading && movies.length === 0) {
-    return <CategoryPageSkeleton />;
-  }
-
   return (
-    <div className="overflow-x-hidden bg-black min-h-screen">
-      <div className="pt-6 px-4 md:px-8 lg:px-16 mb-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 border-b border-white/5 pb-8">
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2 md:gap-4 group">
-              <div className="w-1 md:w-1.5 h-8 md:h-14 bg-red-700 rounded-full shadow-[0_0_15px_rgba(185,28,28,0.7)] group-hover:h-16 transition-all duration-300" />
-              <div className="flex flex-col">
-                <h1 className="text-2xl md:text-5xl lg:text-6xl font-black text-white tracking-wide uppercase leading-none">
-                  {title}
-                </h1>
-                <div className="h-1 w-24 bg-linear-to-r from-red-700 to-transparent mt-3 rounded-full" />
-              </div>
+    <div className="w-full min-h-full bg-black text-white px-8 md:px-12 py-8 selection:bg-red-600/30">
+      <div className="mb-8 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div
+              className="w-1 h-9 rounded-full shadow-[0_0_15px_var(--accent-glow)] shrink-0"
+              style={{ backgroundColor: "var(--accent-color)" }}
+            />
+            <div>
+              <h1
+                className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-wider leading-none text-white"
+                style={{ fontFamily: "var(--font-bebas)" }}
+              >
+                {title}
+              </h1>
+              <p className="text-xs font-medium tracking-wide text-neutral-400 mt-1">
+                Curated {typeParam === "tv" ? "television series" : "cinema"} •
+                Page {currentPage} of {totalPages}
+              </p>
             </div>
-            <p className="text-gray-400 text-sm md:text-lg max-w-2xl ml-4 md:ml-8">
-              Explore our curated selection of top cinema and television.
-            </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-[10px] font-black text-neutral-600 uppercase tracking-[0.2em] hidden sm:block">
-              Media Type:
-            </span>
-            <div className="relative group/filter w-full sm:w-auto">
-              <select
-                value={typeParam}
-                onChange={(e) =>
-                  updateUrl(1, e.target.value === "tv" ? "tv" : "movie")
-                }
-                className="appearance-none bg-neutral-900 border border-neutral-800 rounded-xl px-6 py-3.5 pr-14 text-[11px] font-black uppercase tracking-widest text-white hover:border-red-600 hover:bg-neutral-800 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-600/50 w-full sm:w-48 shadow-xl"
-              >
-                <option value="movie">Movies</option>
-                <option value="tv">TV Shows</option>
-              </select>
-              <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-[8px] opacity-40 group-hover/filter:scale-125 transition-all">
-                ▼
-              </div>
-            </div>
+          <div className="flex self-start sm:self-auto bg-neutral-900/80 border border-white/10 rounded-xl p-1">
+            <button
+              type="button"
+              onClick={() => updateUrl(1, "movie")}
+              className={`flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${
+                typeParam === "movie"
+                  ? "bg-red-600 text-white shadow-md shadow-red-950/50"
+                  : "text-neutral-400 hover:text-white"
+              }`}
+            >
+              <FaFilm size={12} />
+              <span>Movies</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => updateUrl(1, "tv")}
+              className={`flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${
+                typeParam === "tv"
+                  ? "bg-red-600 text-white shadow-md shadow-red-950/50"
+                  : "text-neutral-400 hover:text-white"
+              }`}
+            >
+              <FaTv size={12} />
+              <span>TV Shows</span>
+            </button>
           </div>
         </div>
 
-        {!loading && movies.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-32 text-center">
-            <div className="bg-neutral-900/50 p-8 rounded-3xl border border-neutral-800">
-              <p className="text-white text-2xl font-semibold mb-4">
-                No content found
-              </p>
-              <p className="text-gray-500 max-w-xs">
-                We couldn&apos;t find any{" "}
-                {typeParam === "movie" ? "movies" : "tv shows"} for this
-                category right now.
-              </p>
+        {/* Quick Feed Pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          {categories.map((feed) => {
+            const Icon = feed.icon;
+            const slug = feed.href.split("/").pop() || "";
+            const isActive = category.toLowerCase() === slug.toLowerCase();
+            return (
               <Link
-                to="/explore"
-                className="inline-block mt-8 px-8 py-3 bg-red-600 hover:bg-red-700 text-white rounded-full font-bold transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-red-900/20 uppercase tracking-widest text-xs"
+                key={feed.href}
+                to={routes.category(slug, { type: typeParam })}
+                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
+                  isActive
+                    ? "border-white/25 bg-white/12 text-white shadow-sm"
+                    : "border-white/10 bg-white/5 text-neutral-400 hover:border-white/20 hover:bg-white/10 hover:text-white"
+                }`}
               >
-                Back to Explore
+                <Icon
+                  size={13}
+                  style={isActive ? { color: "var(--accent-color)" } : undefined}
+                />
+                <span>{feed.name}</span>
               </Link>
-            </div>
-          </div>
-        ) : (
-          <div>
-            <MediaGrid
-              items={movies}
-              loading={loading}
-              forcedMediaType={typeParam}
-            />
-            {!loading && (
+            );
+          })}
+        </div>
+      </div>
+
+      {loading || movies.length > 0 ? (
+        <div className="space-y-12">
+          <MediaGrid
+            items={movies}
+            loading={loading}
+            forcedMediaType={typeParam}
+            cardSize="full"
+          />
+          {!loading && (
+            <div className="border-t border-white/5 pt-8 pb-12">
               <Pagination
                 page={currentPage}
                 totalPages={totalPages}
                 onPageChange={(next) => updateUrl(next, typeParam)}
-                className="mt-10 md:mt-16 mb-6"
               />
-            )}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center py-28 border border-white/10 rounded-3xl bg-neutral-900/20 text-center px-6">
+          <div className="w-16 h-16 bg-neutral-900 rounded-2xl border border-white/10 flex items-center justify-center mb-4 text-neutral-500 shadow-inner">
+            <FaClapperboard size={24} />
           </div>
-        )}
-      </div>
+          <h3 className="text-lg font-bold text-white uppercase tracking-wider mb-2">
+            No Content Found
+          </h3>
+          <p className="text-neutral-400 text-xs font-medium max-w-sm mb-6">
+            We couldn&apos;t find any{" "}
+            {typeParam === "movie" ? "movies" : "TV shows"} for this category
+            right now.
+          </p>
+          <Link
+            to="/explore"
+            className="px-6 py-3 bg-red-600 text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-red-700 transition-all active:scale-95 shadow-md shadow-red-950/40"
+          >
+            Back to Explore
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
