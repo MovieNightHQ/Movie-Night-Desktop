@@ -1,12 +1,70 @@
-import { useState } from "react";
-import { FaCirclePlay } from "react-icons/fa6";
-import { GrClose } from "react-icons/gr";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { FaCirclePlay, FaXmark } from "react-icons/fa6";
 import { youtubeEmbedUrl } from "@/constant/main";
+
+interface TrailerModalProps {
+  trailerKey: string | null | undefined;
+  title?: string;
+  onClose: () => void;
+}
+
+export function TrailerModal({
+  trailerKey,
+  title = "Trailer",
+  onClose,
+}: TrailerModalProps) {
+  useEffect(() => {
+    if (!trailerKey) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [trailerKey, onClose]);
+
+  if (!trailerKey) return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+      className="fixed inset-0 z-[9995] bg-black/85 backdrop-blur-md flex justify-center items-center p-4 animate-in fade-in duration-150"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-4xl rounded-3xl border border-white/15 bg-neutral-950 p-2 shadow-2xl"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close trailer"
+          className="absolute -top-11 right-0 rounded-full border border-white/15 bg-black/60 p-2 text-white hover:bg-white/20 transition-colors cursor-pointer"
+        >
+          <FaXmark size={16} />
+        </button>
+
+        <div className="aspect-video w-full overflow-hidden rounded-2xl">
+          <iframe
+            src={`${youtubeEmbedUrl}${trailerKey}?autoplay=1`}
+            title={title}
+            allowFullScreen
+            className="w-full h-full"
+          />
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
 
 export default function TrailerButtonModel({
   trailerKey,
+  title = "Trailer",
 }: {
   trailerKey?: string;
+  title?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   if (!trailerKey) return null;
@@ -16,35 +74,21 @@ export default function TrailerButtonModel({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white text-sm md:text-base font-semibold rounded-lg transition-colors cursor-pointer"
+        className="inline-flex h-11 items-center gap-2 px-6 text-white text-sm font-semibold rounded-xl transition-all hover:opacity-90 cursor-pointer shadow-lg"
+        style={{
+          backgroundColor: "var(--accent-color)",
+          boxShadow: "0 4px 16px var(--accent-glow)",
+        }}
       >
-        <FaCirclePlay size={18} />
+        <FaCirclePlay size={17} />
         Trailer
       </button>
 
-      {isOpen && (
-        <div className="fixed inset-0 bg-black/80 flex justify-center items-center z-50">
-          <div className="relative w-11/12 md:w-3/4 lg:w-3/5 bg-black rounded-xl">
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close trailer"
-              className="absolute -top-10 right-0 text-white text-2xl hover:text-red-600 z-50"
-            >
-              <GrClose />
-            </button>
-
-            <div className="aspect-video w-full">
-              <iframe
-                src={`${youtubeEmbedUrl}${trailerKey}`}
-                title="Trailer"
-                allowFullScreen
-                className="w-full h-full rounded-xl"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <TrailerModal
+        trailerKey={isOpen ? trailerKey : null}
+        title={title}
+        onClose={() => setIsOpen(false)}
+      />
     </>
   );
 }

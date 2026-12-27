@@ -1,4 +1,5 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { createPortal } from "react-dom";
 import { useUserStore } from "@/store/useUserStore";
 import type { Bookmark } from "@/constant/types";
 import {
@@ -12,7 +13,6 @@ import { FaBookmark, FaPlay, FaRegBookmark, FaTimes } from "react-icons/fa";
 import { MdOutlineAccessTimeFilled } from "react-icons/md";
 import { IoCheckmarkCircle, IoCloseCircle } from "react-icons/io5";
 import { FiTrash2 } from "react-icons/fi";
-import { HiOutlineFilm } from "react-icons/hi";
 
 export default function BookMarkModel({
   movieID,
@@ -97,19 +97,17 @@ export default function BookMarkModel({
       className="flex justify-center items-center"
     >
       <div className="relative group">
-        {isBookmark ? (
-        <FaBookmark
-          size={30}
-          color="#ffff00"
-          className="flex hover:scale-125 transition-all duration-100 hover:cursor-pointer"
-        />
-      ) : (
-        <FaRegBookmark
-          size={30}
-          color="#ffffff"
-          className="flex hover:scale-125 transition-all duration-100 hover:cursor-pointer"
-        />
-      )}
+        <button
+          type="button"
+          aria-label="Bookmark"
+          className="w-9 h-9 flex justify-center items-center rounded-lg text-neutral-200 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
+        >
+          {isBookmark ? (
+            <FaBookmark size={17} color="#facc15" />
+          ) : (
+            <FaRegBookmark size={17} />
+          )}
+        </button>
 
         {/* Tooltip */}
         <span className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black/90 text-white text-xs px-2 py-1 rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none border border-white/10">
@@ -199,8 +197,17 @@ function BookmarkModal({
 
   const handleClose = () => {
     setIsClosing(true);
-    setTimeout(() => setIsOpen(false), 220);
+    setTimeout(() => setIsOpen(false), 160);
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") handleClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSelectStatus = async (newStatus: string) => {
     setLoadingStatus(newStatus);
@@ -222,275 +229,177 @@ function BookmarkModal({
     handleClose();
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className={`fixed inset-0 z-[9995] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md transition-opacity duration-150 ${
+        isClosing ? "opacity-0" : "opacity-100"
+      }`}
       onClick={(e) => {
         e.stopPropagation();
         handleClose();
       }}
-      style={{
-        background: "rgba(0,0,0,0.75)",
-        backdropFilter: "blur(8px)",
-        WebkitBackdropFilter: "blur(8px)",
-        animation: isClosing
-          ? "fadeOut 0.22s ease forwards"
-          : "fadeIn 0.22s ease forwards",
-      }}
     >
-      {/* Modal Panel */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Bookmark options"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          animation: isClosing
-            ? "slideDown 0.22s ease forwards"
-            : "slideUp 0.22s ease forwards",
-        }}
-        className="w-full max-w-[420px] mx-4 rounded-2xl overflow-hidden shadow-2xl"
+        className={`relative w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/95 shadow-2xl backdrop-blur-2xl transition-all duration-150 ${
+          isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100"
+        }`}
       >
-        {/* Glass card */}
+        {/* Ambient glow */}
         <div
-          style={{
-            background:
-              "linear-gradient(135deg, rgba(18,18,18,0.98) 0%, rgba(10,10,10,0.98) 100%)",
-            border: "1px solid rgba(229,9,20,0.18)",
-            boxShadow:
-              "0 0 0 1px rgba(255,255,255,0.04), 0 32px 64px rgba(0,0,0,0.8), 0 0 40px rgba(229,9,20,0.08)",
-          }}
-        >
-          {/* Header */}
-          <div
-            className="relative flex items-center justify-between px-6 pt-6 pb-4"
-            style={{
-              borderBottom: "1px solid rgba(255,255,255,0.06)",
-            }}
-          >
-            {/* Red accent bar */}
-            <div
-              className="absolute top-0 left-0 right-0 h-0.5 rounded-t-2xl"
-              style={{
-                background:
-                  "linear-gradient(90deg, transparent, #e50914, #ff4d4f, transparent)",
-              }}
+          className="pointer-events-none absolute -top-24 -left-24 h-48 w-48 rounded-full blur-3xl opacity-20"
+          style={{ backgroundColor: "var(--accent-color)" }}
+        />
+
+        {/* Header */}
+        <div className="relative z-10 flex items-center justify-between px-6 py-5 border-b border-white/10 bg-white/[0.02]">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="w-1 h-7 rounded-full shadow-[0_0_10px_var(--accent-glow)] shrink-0"
+              style={{ backgroundColor: "var(--accent-color)" }}
             />
-
-            <div className="flex items-center gap-3">
-              <div
-                className="flex items-center justify-center w-9 h-9 rounded-xl"
-                style={{
-                  background: "rgba(229,9,20,0.12)",
-                  border: "1px solid rgba(229,9,20,0.25)",
-                }}
+            <div className="min-w-0">
+              <h2 className="text-xl font-bold tracking-wide text-white leading-tight">
+                Bookmark
+              </h2>
+              <p
+                className="text-xs text-neutral-400 truncate mt-0.5"
+                style={{ fontFamily: "var(--font-roboto), sans-serif" }}
               >
-                <HiOutlineFilm className="text-red-500" size={18} />
-              </div>
-              <div>
-                <h2
-                  className="text-white font-bold tracking-wider text-lg leading-tight"
-                  style={{ fontFamily: "var(--font-bebas)" }}
-                >
-                  My Bookmark
-                </h2>
-                <p className="text-gray-400 text-xs mt-0.5 line-clamp-1 max-w-[200px]">
-                  {title}
-                </p>
-              </div>
+                {title}
+              </p>
             </div>
-
-            <button
-              onClick={handleClose}
-              aria-label="Close bookmark modal"
-              className="flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 hover:bg-white/10 hover:cursor-pointer"
-              style={{ color: "#888" }}
-            >
-              <FaTimes size={14} />
-            </button>
           </div>
 
-          {/* Status label */}
-          <div className="px-6 pt-4 pb-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">
-              {isBookmark ? "Update Status" : "Choose Status"}
-            </p>
-          </div>
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close bookmark modal"
+            className="rounded-full p-2 text-neutral-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer shrink-0"
+          >
+            <FaTimes size={15} />
+          </button>
+        </div>
 
-          {/* Status Options */}
-          <ul className="px-6 pb-4 grid gap-2">
+        {/* Body */}
+        <div className="relative z-10 p-6 space-y-4">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
+            {isBookmark ? "Update Status" : "Choose Status"}
+          </p>
+
+          <div className="grid grid-cols-2 gap-2.5">
             {STATUS_OPTIONS.map((opt) => {
               const isSelected = status === opt.label;
               const isLoading = loadingStatus === opt.label;
 
               return (
-                <li key={opt.label}>
-                  <button
-                    type="button"
-                    id={`bookmark-status-${opt.label.toLowerCase().replace(" ", "-")}`}
-                    disabled={isLoading}
-                    onClick={() => handleSelectStatus(opt.label)}
-                    className="w-full text-left px-4 py-3 rounded-xl transition-all duration-200 flex items-center justify-between hover:cursor-pointer group/btn relative overflow-hidden"
-                    style={{
-                      background: isSelected
-                        ? opt.bgGlow
-                        : "rgba(255,255,255,0.03)",
-                      border: `1px solid ${
-                        isSelected
-                          ? opt.borderActive
-                          : "rgba(255,255,255,0.07)"
-                      }`,
-                      boxShadow: isSelected
-                        ? `0 0 16px ${opt.bgGlow}, inset 0 0 16px ${opt.bgGlow}`
-                        : "none",
-                    }}
-                  >
-                    {/* Hover shimmer */}
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-200 pointer-events-none"
+                <button
+                  key={opt.label}
+                  type="button"
+                  id={`bookmark-status-${opt.label.toLowerCase().replace(" ", "-")}`}
+                  disabled={isLoading}
+                  onClick={() => handleSelectStatus(opt.label)}
+                  className="flex flex-col items-start gap-2 rounded-2xl border p-3.5 text-left transition-all cursor-pointer hover:bg-white/[0.06]"
+                  style={{
+                    background: isSelected
+                      ? opt.bgGlow
+                      : "rgba(255,255,255,0.03)",
+                    borderColor: isSelected
+                      ? opt.borderActive
+                      : "rgba(255,255,255,0.08)",
+                  }}
+                >
+                  <div className="flex w-full items-center justify-between">
+                    <span
+                      className="flex h-8 w-8 items-center justify-center rounded-xl"
                       style={{
-                        background:
-                          "linear-gradient(90deg, transparent, rgba(255,255,255,0.03), transparent)",
+                        background: opt.bgGlow,
+                        border: `1px solid ${opt.color}40`,
                       }}
-                    />
-
-                    <span className="flex items-center gap-3 z-10">
-                      {/* Icon circle */}
-                      <span
-                        className="flex items-center justify-center w-8 h-8 rounded-lg flex-shrink-0 transition-transform duration-200 group-hover/btn:scale-110"
-                        style={{
-                          background: `${opt.bgGlow}`,
-                          border: `1px solid ${opt.color}33`,
-                        }}
-                      >
-                        {isLoading ? (
-                          <span
-                            className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin"
-                            style={{ borderColor: `${opt.color} transparent` }}
-                          />
-                        ) : (
-                          <opt.icon color={opt.color} size={15} />
-                        )}
-                      </span>
-
-                      <span className="flex flex-col">
+                    >
+                      {isLoading ? (
                         <span
-                          className="text-sm font-semibold leading-tight"
-                          style={{
-                            color: isSelected ? opt.color : "#e0e0e0",
-                          }}
-                        >
-                          {opt.label}
-                        </span>
-                        <span className="text-xs text-gray-500 leading-tight">
-                          {opt.description}
-                        </span>
-                      </span>
+                          className="h-4 w-4 border-2 border-t-transparent rounded-full animate-spin"
+                          style={{ borderColor: `${opt.color} transparent` }}
+                        />
+                      ) : (
+                        <opt.icon color={opt.color} size={14} />
+                      )}
                     </span>
 
-                    {/* Selected badge */}
                     {isSelected && (
                       <span
-                        className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full z-10 flex-shrink-0"
+                        className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
                         style={{
                           background: `${opt.color}22`,
                           color: opt.color,
-                          border: `1px solid ${opt.color}44`,
                         }}
                       >
                         Active
                       </span>
                     )}
-                  </button>
-                </li>
+                  </div>
+
+                  <div>
+                    <p
+                      className="text-sm font-semibold leading-tight"
+                      style={{ color: isSelected ? opt.color : "#ffffff" }}
+                    >
+                      {opt.label}
+                    </p>
+                    <p className="text-[11px] text-neutral-400 mt-0.5">
+                      {opt.description}
+                    </p>
+                  </div>
+                </button>
               );
             })}
+          </div>
 
-            {/* Remove Option — only when already in bookmark */}
-            {isBookmark && (
-              <li>
-                <button
-                  type="button"
-                  id="bookmark-remove-btn"
-                  disabled={loadingStatus === "remove"}
-                  onClick={handleRemove}
-                  className="w-full text-left px-4 py-3 rounded-xl transition-all duration-200 flex items-center gap-3 hover:cursor-pointer group/remove"
-                  style={{
-                    background: "rgba(229,9,20,0.06)",
-                    border: "1px solid rgba(229,9,20,0.2)",
-                  }}
-                >
-                  <span
-                    className="flex items-center justify-center w-8 h-8 rounded-lg flex-shrink-0 transition-transform duration-200 group-hover/remove:scale-110"
-                    style={{
-                      background: "rgba(229,9,20,0.1)",
-                      border: "1px solid rgba(229,9,20,0.3)",
-                    }}
-                  >
-                    {loadingStatus === "remove" ? (
-                      <span className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <FiTrash2 size={14} className="text-red-500" />
-                    )}
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="text-sm font-semibold text-red-400 leading-tight">
-                      Remove from Bookmark
-                    </span>
-                    <span className="text-xs text-gray-500 leading-tight">
-                      Permanently remove this entry
-                    </span>
-                  </span>
-                </button>
-              </li>
-            )}
-          </ul>
-
-          {/* Footer */}
-          <div
-            className="px-6 py-4 flex items-center justify-between"
-            style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
-          >
-            <p className="text-xs text-gray-600">
-              {isBookmark
-                ? `Currently: `
-                : "Track what you're watching"}
-              {isBookmark && (
-                <span className="text-gray-400 font-medium">{status}</span>
-              )}
-            </p>
+          {isBookmark && (
             <button
               type="button"
-              id="bookmark-cancel-btn"
-              onClick={handleClose}
-              className="px-4 py-1.5 rounded-lg text-sm text-gray-400 hover:text-white transition-all duration-200 hover:bg-white/8 hover:cursor-pointer"
-              style={{ border: "1px solid rgba(255,255,255,0.08)" }}
+              id="bookmark-remove-btn"
+              disabled={loadingStatus === "remove"}
+              onClick={handleRemove}
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-500/25 bg-red-600/10 py-2.5 text-xs font-semibold text-red-400 hover:bg-red-600/20 hover:text-red-300 transition-colors cursor-pointer"
             >
-              Cancel
+              {loadingStatus === "remove" ? (
+                <span className="h-4 w-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <FiTrash2 size={14} />
+              )}
+              <span>Remove from Bookmark</span>
             </button>
-          </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="relative z-10 px-6 py-4 border-t border-white/10 bg-black/30 flex items-center justify-between">
+          <p className="text-xs text-neutral-500">
+            {isBookmark ? (
+              <>
+                Currently:{" "}
+                <span className="text-neutral-200 font-semibold">{status}</span>
+              </>
+            ) : (
+              "Track what you're watching"
+            )}
+          </p>
+          <button
+            type="button"
+            id="bookmark-cancel-btn"
+            onClick={handleClose}
+            className="rounded-xl border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold text-neutral-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
         </div>
       </div>
-
-      {/* Keyframe animations */}
-      <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes fadeOut {
-          from { opacity: 1; }
-          to { opacity: 0; }
-        }
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(24px) scale(0.96); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes slideDown {
-          from { opacity: 1; transform: translateY(0) scale(1); }
-          to { opacity: 0; transform: translateY(24px) scale(0.96); }
-        }
-      `}</style>
-    </div>
+    </div>,
+    document.body,
   );
 }

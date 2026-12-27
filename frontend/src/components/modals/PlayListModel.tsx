@@ -1,4 +1,7 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { createPortal } from "react-dom";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 import type { Bookmark, Playlist, Visibility } from "@/constant/types";
 import {
   addMovieToWatchlist,
@@ -8,7 +11,6 @@ import {
 import { useUserStore } from "@/store/useUserStore";
 import { CgPlayListAdd, CgPlayListCheck } from "react-icons/cg";
 import { FaTimes, FaGlobe, FaLock, FaLink } from "react-icons/fa";
-import { HiOutlineFilm } from "react-icons/hi2";
 import { toast } from "react-toastify";
 
 export default function PlaylistModel({
@@ -42,19 +44,18 @@ export default function PlaylistModel({
       onClick={handleTooglePlaylist}
       className="flex justify-center items-center"
     >
-      {isPlaylist ? (
-        <CgPlayListCheck
-          size={30}
-          className="flex hover:scale-125 transition-all duration-100 hover:cursor-pointer text-emerald-500"
-          title="Movie is bookmarked in a playlist"
-        />
-      ) : (
-        <CgPlayListAdd
-          size={30}
-          className="flex hover:scale-125 transition-all duration-100 hover:cursor-pointer hover:text-red-500"
-          title="Add to Playlist"
-        />
-      )}
+      <button
+        type="button"
+        aria-label="Add to Playlist"
+        title={isPlaylist ? "Movie is bookmarked in a playlist" : "Add to Playlist"}
+        className="w-9 h-9 flex justify-center items-center rounded-lg text-neutral-200 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
+      >
+        {isPlaylist ? (
+          <CgPlayListCheck size={22} className="text-emerald-400" />
+        ) : (
+          <CgPlayListAdd size={22} />
+        )}
+      </button>
 
       {isPlaylistModelOpen ? (
         <PlayListModel
@@ -126,8 +127,17 @@ function PlayListModel({
 
   const handleClose = () => {
     setIsClosing(true);
-    setTimeout(() => setIsPlaylistModelOpen(false), 220);
+    setTimeout(() => setIsPlaylistModelOpen(false), 160);
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") handleClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const getMyPlaylist = async () => {
@@ -153,93 +163,63 @@ function PlayListModel({
     setMyPlaylists((prev) => [newPlaylist, ...prev]);
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className={`fixed inset-0 z-[9995] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md transition-opacity duration-150 ${
+        isClosing ? "opacity-0" : "opacity-100"
+      }`}
       onClick={(e) => {
         e.stopPropagation();
         handleClose();
       }}
-      style={{
-        background: "rgba(0,0,0,0.75)",
-        backdropFilter: "blur(8px)",
-        WebkitBackdropFilter: "blur(8px)",
-        animation: isClosing
-          ? "fadeOut 0.22s ease forwards"
-          : "fadeIn 0.22s ease forwards",
-      }}
     >
-      {/* Modal Panel */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Playlist options"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          animation: isClosing
-            ? "slideDown 0.22s ease forwards"
-            : "slideUp 0.22s ease forwards",
-        }}
-        className="w-full max-w-[420px] mx-4 rounded-2xl overflow-hidden shadow-2xl"
+        className={`relative w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/95 shadow-2xl backdrop-blur-2xl transition-all duration-150 ${
+          isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100"
+        }`}
       >
-        {/* Glass card */}
+        {/* Ambient glow */}
         <div
-          style={{
-            background:
-              "linear-gradient(135deg, rgba(18,18,18,0.98) 0%, rgba(10,10,10,0.98) 100%)",
-            border: "1px solid rgba(229,9,20,0.18)",
-            boxShadow:
-              "0 0 0 1px rgba(255,255,255,0.04), 0 32px 64px rgba(0,0,0,0.8), 0 0 40px rgba(229,9,20,0.08)",
-          }}
-        >
-          {/* Header */}
-          <div
-            className="relative flex items-center justify-between px-6 pt-6 pb-4"
-            style={{
-              borderBottom: "1px solid rgba(255,255,255,0.06)",
-            }}
-          >
-            {/* Red accent bar */}
-            <div
-              className="absolute top-0 left-0 right-0 h-0.5 rounded-t-2xl"
-              style={{
-                background:
-                  "linear-gradient(90deg, transparent, #e50914, #ff4d4f, transparent)",
-              }}
+          className="pointer-events-none absolute -top-24 -left-24 h-48 w-48 rounded-full blur-3xl opacity-20"
+          style={{ backgroundColor: "var(--accent-color)" }}
+        />
+
+        {/* Header */}
+        <div className="relative z-10 flex items-center justify-between px-6 py-5 border-b border-white/10 bg-white/[0.02]">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="w-1 h-7 rounded-full shadow-[0_0_10px_var(--accent-glow)] shrink-0"
+              style={{ backgroundColor: "var(--accent-color)" }}
             />
-            <div className="flex items-center gap-3">
-              <div
-                className="flex items-center justify-center w-9 h-9 rounded-xl"
-                style={{
-                  background: "rgba(229,9,20,0.12)",
-                  border: "1px solid rgba(229,9,20,0.25)",
-                }}
+            <div className="min-w-0">
+              <h2 className="text-xl font-bold tracking-wide text-white leading-tight">
+                Add to Playlists
+              </h2>
+              <p
+                className="text-xs text-neutral-400 truncate mt-0.5"
+                style={{ fontFamily: "var(--font-roboto), sans-serif" }}
               >
-                <HiOutlineFilm className="text-red-500" size={18} />
-              </div>
-              <div className="min-w-0">
-                <h2
-                  className="text-white font-bold tracking-wider text-lg leading-tight"
-                  style={{ fontFamily: "var(--font-bebas)" }}
-                >
-                  Add to Playlists
-                </h2>
-                <p className="text-gray-400 text-xs mt-0.5 truncate max-w-[240px]">
-                  {title}
-                </p>
-              </div>
+                {title}
+              </p>
             </div>
-            <button
-              onClick={handleClose}
-              aria-label="Close bookmark modal"
-              className="flex items-center justify-center w-8 h-8 rounded-full transition-all duration-200 hover:bg-white/10 hover:cursor-pointer"
-              style={{ color: "#888" }}
-            >
-              <FaTimes size={14} />
-            </button>
           </div>
 
-          {/* Body */}
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close playlist modal"
+            className="rounded-full p-2 text-neutral-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer shrink-0"
+          >
+            <FaTimes size={15} />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="relative z-10">
           <PlaylistsUI
             myPlaylists={myPlaylists}
             loading={loading}
@@ -249,26 +229,8 @@ function PlayListModel({
           />
         </div>
       </div>
-      {/* Keyframe animations */}
-      <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes fadeOut {
-          from { opacity: 1; }
-          to { opacity: 0; }
-        }
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(24px) scale(0.96); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes slideDown {
-          from { opacity: 1; transform: translateY(0) scale(1); }
-          to { opacity: 0; transform: translateY(24px) scale(0.96); }
-        }
-      `}</style>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -280,6 +242,21 @@ type Props = {
   onPlaylistCreated: (newPlaylist: Playlist) => void;
 };
 
+const createPlaylistSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Playlist name is required")
+    .max(60, "Playlist name must be 60 characters or less"),
+  description: z
+    .string()
+    .trim()
+    .max(200, "Description must be 200 characters or less"),
+  visibility: z.enum(["private", "public", "unlisted"]),
+});
+
+type CreatePlaylistValues = z.infer<typeof createPlaylistSchema>;
+
 export function PlaylistsUI({
   myPlaylists,
   loading,
@@ -288,18 +265,39 @@ export function PlaylistsUI({
   onPlaylistCreated,
 }: Props) {
   const [showForm, setShowForm] = useState(false);
-  const [errormMessage, setErrormMessage] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [addedPlaylistIds, setAddedPlaylistIds] = useState<string[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [form, setForm] = useState<{
-    name: string;
-    description: string;
-    visibility: Visibility;
-  }>({
-    name: "",
-    description: "",
-    visibility: "private",
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<CreatePlaylistValues>({
+    defaultValues: {
+      name: "",
+      description: "",
+      visibility: "private",
+    },
+    resolver: async (values) => {
+      const parsed = createPlaylistSchema.safeParse(values);
+      if (parsed.success) {
+        return { values: parsed.data, errors: {} };
+      }
+      const fieldErrors: Record<string, { type: string; message: string }> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "root");
+        if (!fieldErrors[key]) {
+          fieldErrors[key] = { type: "validation", message: issue.message };
+        }
+      }
+      return { values: {}, errors: fieldErrors };
+    },
   });
+
+  const selectedVisibility = watch("visibility");
 
   useEffect(() => {
     if (Array.isArray(myPlaylists)) {
@@ -312,33 +310,26 @@ export function PlaylistsUI({
     }
   }, [myPlaylists, movieID]);
 
-  const handleCreatList = async () => {
-    if (!form.name.trim()) {
-      setErrormMessage("Playlist name is required");
-      return;
-    }
-    setErrormMessage(null);
-    setIsSubmitting(true);
+  const onCreateList = async (values: CreatePlaylistValues) => {
+    setServerError(null);
     try {
       const data = await createPlaylists(
-        form.name.trim(),
-        form.description.trim(),
-        form.visibility,
+        values.name,
+        values.description,
+        values.visibility,
       );
-      
+
       if (!data || data.error) {
-        setErrormMessage(data?.error || "Failed to create playlist");
+        setServerError(data?.error || "Failed to create playlist");
         return;
       }
-      
+
       onPlaylistCreated(data);
-      setForm({ name: "", description: "", visibility: "private" });
+      reset();
       setShowForm(false);
       toast.success("Playlist created successfully! 🎉");
     } catch (err: any) {
-      setErrormMessage(err.message || "An unexpected error occurred");
-    } finally {
-      setIsSubmitting(false);
+      setServerError(err.message || "An unexpected error occurred");
     }
   };
 
@@ -352,167 +343,141 @@ export function PlaylistsUI({
   const getVisibilityIcon = (visibility: Visibility) => {
     switch (visibility) {
       case "public":
-        return <FaGlobe className="text-emerald-500 text-[10px]" />;
+        return <FaGlobe className="text-emerald-400 text-[10px]" />;
       case "private":
-        return <FaLock className="text-red-500 text-[10px]" />;
+        return <FaLock className="text-neutral-300 text-[10px]" />;
       case "unlisted":
-        return <FaLink className="text-amber-500 text-[10px]" />;
+        return <FaLink className="text-amber-400 text-[10px]" />;
       default:
         return null;
     }
   };
 
   return (
-    <div className="flex flex-col w-full p-5 gap-4">
-      {/* Shimmer keyframes */}
-      <style>{`
-        @keyframes playlist-shimmer {
-          0%   { background-position: -500px 0; }
-          100% { background-position: 500px 0; }
-        }
-        .pl-skeleton {
-          background: linear-gradient(
-            90deg,
-            rgba(255,255,255,0.04) 0%,
-            rgba(255,255,255,0.09) 45%,
-            rgba(255,255,255,0.04) 90%
-          );
-          background-size: 500px 100%;
-          animation: playlist-shimmer 1.5s infinite linear;
-        }
-        .playlist-item:hover .playlist-count {
-          opacity: 1;
-        }
-      `}</style>
-
+    <div className="flex flex-col w-full p-6 gap-4">
       {/* Subheader Toolbar */}
-      <div className="flex w-full justify-between items-center pb-3 border-b border-white/5">
+      <div className="flex w-full justify-between items-center pb-3 border-b border-white/10">
         <div className="flex items-center gap-2">
-          <span className="text-xs text-neutral-400 font-medium">
+          <span className="text-xs font-bold uppercase tracking-widest text-neutral-400">
             {showForm ? "Create New Playlist" : "My Playlists"}
           </span>
           {!showForm && !loading && myPlaylists.length > 0 && (
             <span
-              className="text-[10px] px-1.5 py-0.5 rounded-full font-bold"
-              style={{
-                background: "rgba(229,9,20,0.15)",
-                color: "#e50914",
-                border: "1px solid rgba(229,9,20,0.25)",
-              }}
+              className="text-[11px] px-2 py-0.5 rounded-full font-bold text-white"
+              style={{ backgroundColor: "var(--accent-color)" }}
             >
               {myPlaylists.length}
             </span>
           )}
         </div>
+
         <button
+          type="button"
           onClick={() => {
             setShowForm(!showForm);
-            setErrormMessage(null);
+            setServerError(null);
+            if (showForm) reset();
           }}
-          className="px-3 py-1.5 text-xs font-bold rounded-lg transition duration-200 cursor-pointer"
-          style={{
-            background: showForm ? "rgba(255,255,255,0.06)" : "rgba(229,9,20,0.15)",
-            color: showForm ? "#aaa" : "#e50914",
-            border: showForm ? "1px solid rgba(255,255,255,0.1)" : "1px solid rgba(229,9,20,0.3)",
-          }}
-          onMouseEnter={(e) => {
-            if (!showForm) {
-              (e.currentTarget as HTMLButtonElement).style.background = "#e50914";
-              (e.currentTarget as HTMLButtonElement).style.color = "#fff";
-            } else {
-              (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.1)";
-            }
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = showForm ? "rgba(255,255,255,0.06)" : "rgba(229,9,20,0.15)";
-            (e.currentTarget as HTMLButtonElement).style.color = showForm ? "#aaa" : "#e50914";
-          }}
+          className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+            showForm
+              ? "border border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10 hover:text-white"
+              : "text-white shadow-md hover:opacity-90"
+          }`}
+          style={
+            showForm
+              ? undefined
+              : {
+                  backgroundColor: "var(--accent-color)",
+                  boxShadow: "0 4px 14px var(--accent-glow)",
+                }
+          }
         >
-          {showForm ? "✕ Cancel" : "+ New List"}
+          {showForm ? "Cancel" : "+ New List"}
         </button>
       </div>
 
       {/* Body Area */}
-      <div className="relative w-full min-h-[220px] max-h-[320px] flex items-start justify-center">
+      <div className="relative w-full min-h-[230px] max-h-[340px] flex items-start justify-center">
         {showForm ? (
-          <div className="w-full space-y-3">
-            <div className="relative">
+          <form onSubmit={handleSubmit(onCreateList)} className="w-full space-y-3.5" noValidate>
+            <div>
               <input
                 type="text"
                 placeholder="Playlist name *"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full rounded-xl p-3 text-sm text-white focus:outline-none transition"
-                style={{
-                  background: "rgba(255,255,255,0.04)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                }}
-                onFocus={(e) => { e.currentTarget.style.border = "1px solid rgba(229,9,20,0.6)"; e.currentTarget.style.background = "rgba(229,9,20,0.04)"; }}
-                onBlur={(e) => { e.currentTarget.style.border = "1px solid rgba(255,255,255,0.1)"; e.currentTarget.style.background = "rgba(255,255,255,0.04)"; }}
+                {...register("name")}
+                className={`w-full rounded-xl border bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 outline-none transition-colors focus:bg-white/[0.06] ${
+                  errors.name
+                    ? "border-red-500/60 focus:border-red-500"
+                    : "border-white/10 focus:border-white/30"
+                }`}
                 disabled={isSubmitting}
               />
+              {errors.name && (
+                <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>
+              )}
             </div>
 
-            <textarea
-              placeholder="Description (optional)"
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full rounded-xl p-3 text-sm text-white focus:outline-none transition min-h-[68px] max-h-[90px] resize-none"
-              style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.1)",
-              }}
-              onFocus={(e) => { e.currentTarget.style.border = "1px solid rgba(229,9,20,0.6)"; e.currentTarget.style.background = "rgba(229,9,20,0.04)"; }}
-              onBlur={(e) => { e.currentTarget.style.border = "1px solid rgba(255,255,255,0.1)"; e.currentTarget.style.background = "rgba(255,255,255,0.04)"; }}
-              disabled={isSubmitting}
-            />
+            <div>
+              <textarea
+                placeholder="Description (optional)"
+                {...register("description")}
+                className={`w-full rounded-xl border bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 outline-none transition-colors focus:bg-white/[0.06] min-h-[72px] max-h-[96px] resize-none ${
+                  errors.description
+                    ? "border-red-500/60 focus:border-red-500"
+                    : "border-white/10 focus:border-white/30"
+                }`}
+                disabled={isSubmitting}
+              />
+              {errors.description && (
+                <p className="mt-1 text-xs text-red-400">
+                  {errors.description.message}
+                </p>
+              )}
+            </div>
 
             {/* Visibility Selector */}
-            <div className="flex gap-2">
-              {(["private", "public", "unlisted"] as Visibility[]).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => !isSubmitting && setForm({ ...form, visibility: v })}
-                  className="flex-1 py-2 text-xs font-semibold rounded-lg capitalize transition-all duration-150 cursor-pointer flex items-center justify-center gap-1"
-                  style={{
-                    background: form.visibility === v
-                      ? v === "public" ? "rgba(16,185,129,0.18)" : v === "unlisted" ? "rgba(245,158,11,0.18)" : "rgba(229,9,20,0.18)"
-                      : "rgba(255,255,255,0.04)",
-                    border: form.visibility === v
-                      ? v === "public" ? "1px solid rgba(16,185,129,0.5)" : v === "unlisted" ? "1px solid rgba(245,158,11,0.5)" : "1px solid rgba(229,9,20,0.5)"
-                      : "1px solid rgba(255,255,255,0.08)",
-                    color: form.visibility === v
-                      ? v === "public" ? "#10b981" : v === "unlisted" ? "#f59e0b" : "#e50914"
-                      : "#666",
-                  }}
-                >
-                  <span className="mr-1">{v === "public" ? <FaGlobe className="text-emerald-500 text-[10px]" /> : v === "unlisted" ? <FaLink className="text-amber-500 text-[10px]" /> : <FaLock className="text-red-500 text-[10px]" />}</span>
-                  {v}
-                </button>
-              ))}
+            <div className="grid grid-cols-3 gap-2">
+              {(["private", "public", "unlisted"] as Visibility[]).map((v) => {
+                const selected = selectedVisibility === v;
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() =>
+                      !isSubmitting &&
+                      setValue("visibility", v, { shouldValidate: true })
+                    }
+                    className={`py-2 text-xs font-semibold rounded-xl capitalize transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
+                      selected
+                        ? "border-white/25 bg-white/12 text-white shadow-sm"
+                        : "border-white/10 bg-white/[0.03] text-neutral-400 hover:bg-white/[0.08] hover:text-neutral-200"
+                    }`}
+                    style={
+                      selected
+                        ? { borderColor: "var(--accent-color)" }
+                        : undefined
+                    }
+                  >
+                    {getVisibilityIcon(v)}
+                    <span>{v}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            {errormMessage && (
-              <div
-                className="text-center p-2.5 text-xs rounded-xl"
-                style={{
-                  background: "rgba(229,9,20,0.1)",
-                  border: "1px solid rgba(229,9,20,0.2)",
-                  color: "#f87171",
-                }}
-              >
-                {errormMessage}
+            {serverError && (
+              <div className="text-center p-2.5 text-xs rounded-xl border border-red-500/25 bg-red-600/10 text-red-400">
+                {serverError}
               </div>
             )}
 
             <button
-              onClick={handleCreatList}
+              type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 rounded-xl text-white font-bold text-sm transition cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl text-white font-semibold text-sm transition-all cursor-pointer disabled:opacity-50 hover:opacity-90"
               style={{
-                background: "linear-gradient(135deg, #b91c1c, #e50914)",
-                boxShadow: "0 4px 16px rgba(229,9,20,0.25)",
+                backgroundColor: "var(--accent-color)",
+                boxShadow: "0 4px 16px var(--accent-glow)",
               }}
             >
               {isSubmitting ? (
@@ -520,143 +485,96 @@ export function PlaylistsUI({
                   <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block" />
                   Creating...
                 </span>
-              ) : "Create Playlist"}
+              ) : (
+                "Create Playlist"
+              )}
             </button>
-          </div>
+          </form>
         ) : loading ? (
-          /* ── Skeleton Loading Rows ── */
           <div className="w-full space-y-2.5">
-            {[...Array(4)].map((_, i) => (
+            {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between p-3 rounded-xl"
-                style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.05)",
-                  opacity: 1 - i * 0.12,
-                }}
+                className="flex items-center justify-between p-3.5 rounded-2xl border border-white/10 bg-white/[0.03] animate-pulse"
               >
-                <div className="flex flex-col gap-2 flex-1 min-w-0 pr-3">
-                  <div className="flex items-center gap-2">
-                    {/* Title skeleton */}
-                    <div
-                      className="h-4 rounded-md pl-skeleton"
-                      style={{
-                        width: `${55 + (i % 3) * 15}%`,
-                        background: "rgba(60,60,60,0.8)",
-                        animationDelay: `${i * 0.1}s`,
-                      }}
-                    />
-                    {/* Badge skeleton */}
-                    <div
-                      className="h-3.5 w-14 rounded-full pl-skeleton shrink-0"
-                      style={{ background: "rgba(45,45,45,0.8)", animationDelay: `${i * 0.1 + 0.15}s` }}
-                    />
-                  </div>
-                  {/* Description skeleton */}
-                  <div
-                    className="h-2.5 rounded pl-skeleton"
-                    style={{
-                      width: `${35 + (i % 2) * 20}%`,
-                      background: "rgba(45,45,45,0.7)",
-                      animationDelay: `${i * 0.1 + 0.25}s`,
-                    }}
-                  />
+                <div className="flex flex-col gap-2 flex-1 pr-3">
+                  <div className="h-3.5 w-1/2 rounded bg-white/10" />
+                  <div className="h-2.5 w-1/3 rounded bg-white/5" />
                 </div>
-                {/* Button skeleton */}
-                <div
-                  className="h-7 w-14 rounded-lg pl-skeleton shrink-0"
-                  style={{ background: "rgba(60,60,60,0.8)", animationDelay: `${i * 0.1 + 0.3}s` }}
-                />
+                <div className="h-7 w-16 rounded-lg bg-white/10 shrink-0" />
               </div>
             ))}
           </div>
         ) : myPlaylists.length > 0 ? (
-          <div className="w-full h-full max-h-[300px] overflow-y-auto pr-0.5 space-y-2"
-            style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(229,9,20,0.3) transparent" }}
-          >
-            {myPlaylists.map((list, idx) => {
+          <div className="w-full max-h-[310px] overflow-y-auto pr-1 space-y-2 custom-scrollbar">
+            {myPlaylists.map((list) => {
               const isAdded = addedPlaylistIds.includes(list.id);
               return (
                 <div
                   key={list.id}
-                  className="playlist-item group flex items-center justify-between p-3 rounded-xl transition-all duration-200 cursor-default"
-                  style={{
-                    background: isAdded ? "rgba(16,185,129,0.05)" : "rgba(255,255,255,0.03)",
-                    border: isAdded
-                      ? "1px solid rgba(16,185,129,0.25)"
-                      : "1px solid rgba(255,255,255,0.07)",
-                    animationDelay: `${idx * 0.04}s`,
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isAdded) {
-                      (e.currentTarget as HTMLDivElement).style.background = "rgba(229,9,20,0.06)";
-                      (e.currentTarget as HTMLDivElement).style.border = "1px solid rgba(229,9,20,0.2)";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLDivElement).style.background = isAdded ? "rgba(16,185,129,0.05)" : "rgba(255,255,255,0.03)";
-                    (e.currentTarget as HTMLDivElement).style.border = isAdded ? "1px solid rgba(16,185,129,0.25)" : "1px solid rgba(255,255,255,0.07)";
-                  }}
+                  className={`flex items-center justify-between p-3.5 rounded-2xl border transition-colors ${
+                    isAdded
+                      ? "border-emerald-500/30 bg-emerald-500/10"
+                      : "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06]"
+                  }`}
                 >
                   <div className="flex flex-col min-w-0 pr-3 gap-1">
                     <div className="flex items-center gap-2">
                       <span
-                        className="font-semibold text-sm truncate max-w-[170px]"
-                        style={{ color: isAdded ? "#10b981" : "#e5e5e5" }}
+                        className={`font-semibold text-sm truncate max-w-[180px] ${
+                          isAdded ? "text-emerald-400" : "text-white"
+                        }`}
                         title={list.name}
                       >
                         {list.name}
                       </span>
-                      <span
-                        className="flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase shrink-0"
-                        style={{
-                          background: list.visibility === "public"
-                            ? "rgba(16,185,129,0.12)"
-                            : list.visibility === "unlisted"
-                            ? "rgba(245,158,11,0.12)"
-                            : "rgba(229,9,20,0.10)",
-                          border: list.visibility === "public"
-                            ? "1px solid rgba(16,185,129,0.25)"
-                            : list.visibility === "unlisted"
-                            ? "1px solid rgba(245,158,11,0.25)"
-                            : "1px solid rgba(229,9,20,0.20)",
-                        }}
-                      >
+                      <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase border border-white/10 bg-white/5 text-neutral-300 shrink-0">
                         {getVisibilityIcon(list.visibility)}
-                        <span
-                          style={{
-                            color: list.visibility === "public" ? "#10b981" : list.visibility === "unlisted" ? "#f59e0b" : "#e50914",
-                          }}
-                        >
-                          {list.visibility}
-                        </span>
+                        <span>{list.visibility}</span>
                       </span>
                     </div>
                     {list.description ? (
-                      <p className="text-[11px] text-neutral-500 truncate max-w-[200px]" title={list.description}>
+                      <p
+                        className="text-xs text-neutral-400 truncate max-w-[220px]"
+                        title={list.description}
+                      >
                         {list.description}
                       </p>
                     ) : (
-                      <p className="text-[11px] text-neutral-600 italic">No description</p>
+                      <p className="text-xs text-neutral-500 italic">
+                        No description
+                      </p>
                     )}
                   </div>
+
                   <button
+                    type="button"
                     onClick={() => handleAddClick(list.id)}
                     disabled={isAdded}
-                    className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 flex items-center gap-1.5 select-none"
-                    style={{
-                      background: isAdded ? "rgba(16,185,129,0.2)" : "rgba(229,9,20,0.9)",
-                      color: isAdded ? "#10b981" : "#fff",
-                      border: isAdded ? "1px solid rgba(16,185,129,0.4)" : "1px solid transparent",
-                      cursor: isAdded ? "default" : "pointer",
-                      boxShadow: isAdded ? "none" : "0 2px 8px rgba(229,9,20,0.3)",
-                    }}
+                    className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                      isAdded
+                        ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 cursor-default"
+                        : "text-white hover:opacity-90 cursor-pointer"
+                    }`}
+                    style={
+                      isAdded
+                        ? undefined
+                        : {
+                            backgroundColor: "var(--accent-color)",
+                            boxShadow: "0 2px 10px var(--accent-glow)",
+                          }
+                    }
                   >
                     {isAdded ? (
-                      <><CgPlayListCheck size={14} /> Added</>
+                      <>
+                        <CgPlayListCheck size={15} />
+                        <span>Added</span>
+                      </>
                     ) : (
-                      <><CgPlayListAdd size={13} /> Add</>
+                      <>
+                        <CgPlayListAdd size={14} />
+                        <span>Add</span>
+                      </>
                     )}
                   </button>
                 </div>
@@ -664,19 +582,16 @@ export function PlaylistsUI({
             })}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center text-center gap-3 py-6">
+          <div className="w-full flex flex-col items-center justify-center text-center gap-3 py-10">
             <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center"
-              style={{
-                background: "rgba(229,9,20,0.08)",
-                border: "1px solid rgba(229,9,20,0.15)",
-              }}
+              className="w-14 h-14 rounded-2xl border border-white/10 bg-white/5 flex items-center justify-center"
+              style={{ color: "var(--accent-color)" }}
             >
-              <CgPlayListAdd size={28} style={{ color: "rgba(229,9,20,0.6)" }} />
+              <CgPlayListAdd size={26} />
             </div>
             <div>
-              <p className="text-sm font-semibold text-neutral-300">No playlists yet</p>
-              <p className="text-xs text-neutral-500 mt-1">
+              <p className="text-sm font-semibold text-white">No playlists yet</p>
+              <p className="text-xs text-neutral-400 mt-1">
                 Create your first playlist to start organizing.
               </p>
             </div>

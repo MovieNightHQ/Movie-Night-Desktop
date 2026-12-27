@@ -152,9 +152,9 @@ export default function ShareButton({
           onClick={handleOpen}
           title={`Share ${title}`}
           aria-label={`Share ${title}`}
-          className={`w-9 h-9 flex items-center justify-center rounded-xl border border-white/10 bg-white/5 text-neutral-300 hover:bg-white/15 hover:text-white transition-all ${className}`}
+          className={`w-9 h-9 flex items-center justify-center rounded-lg border border-white/10 bg-white/5 text-neutral-200 hover:bg-white/15 hover:text-white transition-all cursor-pointer ${className}`}
         >
-          <FaShareAlt size={14} />
+          <FaShareAlt size={16} />
         </button>
       ) : (
         <button

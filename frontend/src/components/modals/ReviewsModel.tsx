@@ -18,12 +18,10 @@ export default function ReviewsModal({ id, type }: Props) {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-label="Open reviews"
-        className="flex justify-center items-center"
+        title="Reviews"
+        className="w-9 h-9 flex justify-center items-center rounded-lg text-neutral-200 hover:bg-white/10 hover:text-white transition-all cursor-pointer"
       >
-        <FaRegCommentDots
-          size={30}
-          className="hover:scale-125 transition-all duration-100 cursor-pointer"
-        />
+        <FaRegCommentDots size={18} />
       </button>
 
       {isOpen && (
