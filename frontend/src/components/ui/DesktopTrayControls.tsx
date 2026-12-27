@@ -80,7 +80,11 @@ export default function DesktopTrayControls({
           collapsed ? "flex-col gap-2" : "justify-between gap-2 px-1"
         }`}
       >
-        <div className="flex items-center gap-1.5">
+        <div
+          className={`flex items-center ${
+            collapsed ? "flex-col gap-2" : "gap-1.5"
+          }`}
+        >
           {/* Theme Switcher Button */}
           <button
             type="button"

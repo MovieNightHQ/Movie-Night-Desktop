@@ -18,12 +18,12 @@ import { usePreferencesStore } from "@/store/usePreferencesStore";
 import { useAppConfigStore } from "@/store/useAppConfigStore";
 
 function navClass(isActive: boolean, collapsed: boolean) {
-  return `relative flex items-center rounded-xl text-xs font-medium transition-colors duration-150 group ${
+  return `relative flex items-center rounded-xl text-[13px] font-medium transition-colors duration-150 group ${
     collapsed ? "justify-center h-9 w-9 mx-auto" : "gap-3 px-3 py-2 w-full"
   } ${
     isActive
-      ? "bg-white/8 text-white"
-      : "text-neutral-500 hover:text-white hover:bg-white/5"
+      ? "bg-white/[0.08] text-white"
+      : "text-neutral-400 hover:text-white hover:bg-white/[0.05]"
   }`;
 }
 
@@ -77,11 +77,12 @@ export default function DesktopSidebar({
 
   return (
     <aside
-      className={`hidden lg:flex flex-col h-full shrink-0 select-none text-white z-40 border-r border-white/5 bg-black transition-[width] duration-200 ease-out overflow-visible ${
+      className={`hidden lg:flex flex-col h-full shrink-0 select-none text-white z-40 border-r border-white/8 bg-black transition-[width] duration-200 ease-out overflow-visible ${
         collapsed ? "w-[68px]" : "w-56"
       }`}
+      style={{ fontFamily: "var(--font-roboto), sans-serif" }}
     >
-      <div className="flex h-full min-h-0 flex-col px-2 py-3">
+      <div className="flex h-full min-h-0 flex-col px-2.5 py-3">
         <div
           className={`mb-3 flex items-center ${
             collapsed ? "justify-center" : "gap-2.5 px-1"
@@ -143,16 +144,18 @@ export default function DesktopSidebar({
                   className={navClass(isActive, collapsed)}
                 >
                   {isActive && (
-                    <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-red-600" />
+                    <span
+                      className="absolute left-0.5 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full"
+                      style={{ backgroundColor: "var(--accent-color)" }}
+                    />
                   )}
                   <Icon
                     size={16}
                     strokeWidth={1.75}
                     className={
-                      isActive
-                        ? "text-red-500"
-                        : "text-neutral-500 group-hover:text-white"
+                      isActive ? "" : "text-neutral-500 group-hover:text-white"
                     }
+                    style={isActive ? { color: "var(--accent-color)" } : undefined}
                   />
                   {!collapsed && <span>{item.label}</span>}
                   <NavTooltip label={item.label} show={collapsed} />
@@ -180,16 +183,18 @@ export default function DesktopSidebar({
                     className={navClass(isActive, collapsed)}
                   >
                     {isActive && (
-                      <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-red-600" />
+                      <span
+                        className="absolute left-0.5 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full"
+                        style={{ backgroundColor: "var(--accent-color)" }}
+                      />
                     )}
                     <Icon
                       size={15}
                       strokeWidth={1.75}
                       className={
-                        isActive
-                          ? "text-red-500"
-                          : "text-neutral-600 group-hover:text-white"
+                        isActive ? "" : "text-neutral-500 group-hover:text-white"
                       }
+                      style={isActive ? { color: "var(--accent-color)" } : undefined}
                     />
                     {!collapsed && <span>{cat.name}</span>}
                     <NavTooltip label={cat.name} show={collapsed} />
@@ -214,16 +219,20 @@ export default function DesktopSidebar({
               className={navClass(accountActive, collapsed)}
             >
               {accountActive && (
-                <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-red-600" />
+                <span
+                  className="absolute left-0.5 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full"
+                  style={{ backgroundColor: "var(--accent-color)" }}
+                />
               )}
               <LuUser
                 size={15}
                 strokeWidth={1.75}
                 className={
                   accountActive
-                    ? "text-red-500"
+                    ? ""
                     : "text-neutral-500 group-hover:text-white"
                 }
+                style={accountActive ? { color: "var(--accent-color)" } : undefined}
               />
               {!collapsed && <span>Account</span>}
               <NavTooltip label="Account" show={collapsed} />
