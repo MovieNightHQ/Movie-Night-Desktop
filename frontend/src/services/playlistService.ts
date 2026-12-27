@@ -178,7 +178,7 @@ export async function updatePlaylistById(
       .single();
 
     if (error) {
-      return { error: "Failed to update playlist" };
+      return { error: error.message || "Failed to update playlist" };
     }
 
     return data;

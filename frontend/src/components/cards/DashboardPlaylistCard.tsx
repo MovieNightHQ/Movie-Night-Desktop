@@ -1,22 +1,36 @@
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { CgPlayList } from "react-icons/cg";
 import {
+  FaArrowRight,
   FaEye,
   FaGlobe,
   FaLink,
   FaLock,
+  FaPen,
   FaShareAlt,
   FaTrash,
 } from "react-icons/fa";
-import { toast } from "react-toastify";
 import type { PlaylistData, Visibility } from "@/constant/types";
 import { routes } from "@/lib/routes";
+import { showToast } from "@/lib/toast";
 import { buildShareUrl, formatShareText } from "@/services/configService";
 import { updatePlaylistById } from "@/services/playlistService";
 import { useAppConfigStore } from "@/store/useAppConfigStore";
 
+export type EditablePlaylist = Pick<
+  PlaylistData,
+  "id" | "name" | "description" | "visibility"
+>;
+
 type Props = PlaylistData & {
+  handleEdit?: (e: ReactMouseEvent, playlist: EditablePlaylist) => void;
   handleDelete: (e: ReactMouseEvent, id: string) => void;
 };
 
@@ -27,10 +41,15 @@ export default function DashboardPlaylistCard({
   visibility,
   share_token,
   created_at,
+  handleEdit,
   handleDelete,
 }: Props) {
   const [visibilityModel, setVisibilityModel] = useState(false);
   const [Visibility, setVisibility] = useState(visibility);
+
+  useEffect(() => {
+    setVisibility(visibility);
+  }, [visibility]);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -42,7 +61,7 @@ export default function DashboardPlaylistCard({
       const rect = buttonRef.current?.getBoundingClientRect();
       if (!rect) return;
       const menuWidth = 176;
-      const menuHeight = 148;
+      const menuHeight = 136;
       const openUp = window.innerHeight - rect.bottom < menuHeight + 12;
       setMenuPos({
         top: openUp ? rect.top - menuHeight - 8 : rect.bottom + 8,
@@ -74,12 +93,13 @@ export default function DashboardPlaylistCard({
       document.removeEventListener("mousedown", handlePointerDown);
     };
   }, [visibilityModel]);
+
   const handleCopyLink = (e: ReactMouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
     if (!id && !share_token) {
-      toast.error("No share token available for this playlist.");
+      showToast.error("No share token available for this playlist.");
       return;
     }
     const { links, share } = useAppConfigStore.getState().config;
@@ -95,7 +115,7 @@ export default function DashboardPlaylistCard({
     const shareUrl = urls[Visibility];
 
     if (!shareUrl) {
-      toast.error("This playlist cannot be shared.");
+      showToast.error("This playlist cannot be shared.");
       return;
     }
 
@@ -106,21 +126,21 @@ export default function DashboardPlaylistCard({
     navigator.clipboard
       .writeText(shareText)
       .then(() => {
-        toast.success("Share message copied to clipboard!");
+        showToast.success("Share message copied to clipboard!");
       })
       .catch(() => {
-        toast.error("Failed to copy link.");
+        showToast.error("Failed to copy link.");
       });
   };
 
   const getVisibilityIcon = () => {
     switch (Visibility) {
       case "public":
-        return <FaGlobe className="text-emerald-500 text-[10px]" />;
+        return <FaGlobe className="text-emerald-400 text-[10px]" />;
       case "private":
-        return <FaLock className="text-red-500 text-[10px]" />;
+        return <FaLock className="text-neutral-300 text-[10px]" />;
       case "unlisted":
-        return <FaLink className="text-amber-500 text-[10px]" />;
+        return <FaLink className="text-amber-400 text-[10px]" />;
       default:
         return null;
     }
@@ -129,214 +149,236 @@ export default function DashboardPlaylistCard({
   const getVisibilityBadgeClass = () => {
     switch (Visibility) {
       case "public":
-        return "bg-emerald-950/40 text-emerald-400 border-emerald-500/20";
+        return "bg-emerald-500/10 text-emerald-400 border-emerald-500/25";
       case "private":
-        return "bg-red-950/40 text-red-400 border-red-500/20";
+        return "bg-white/[0.06] text-neutral-300 border-white/15";
       case "unlisted":
-        return "bg-amber-950/40 text-amber-400 border-amber-500/20";
+        return "bg-amber-500/10 text-amber-400 border-amber-500/25";
       default:
-        return "bg-neutral-800 text-neutral-400 border-neutral-700/20";
+        return "bg-white/[0.06] text-neutral-400 border-white/10";
     }
   };
 
-  const handleChangeVisibility = (e: React.MouseEvent) => {
+  const handleChangeVisibility = (e: ReactMouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!visibilityModel) {
-      const rect = buttonRef.current?.getBoundingClientRect();
-      if (rect) {
-        const menuWidth = 176;
-        const menuHeight = 148;
-        const openUp = window.innerHeight - rect.bottom < menuHeight + 12;
-        setMenuPos({
-          top: openUp ? rect.top - menuHeight - 8 : rect.bottom + 8,
-          left: Math.min(
-            Math.max(8, rect.right - menuWidth),
-            window.innerWidth - menuWidth - 8,
-          ),
-        });
-      }
-    }
-    setVisibilityModel(!visibilityModel);
+    setVisibilityModel((prev) => !prev);
   };
 
   const handleSetVisibility = async (
     value: "public" | "private" | "unlisted",
   ) => {
     try {
-      // ✅ optimistic UI
       setVisibilityModel(false);
-
       const res = await updatePlaylistById(id, name, description || "", value);
-
       if ("error" in res && res.error) {
         throw new Error(res.error || "Something went wrong");
       }
-
       setVisibility(value);
-      toast.success(`Visibility changed to ${value}`);
+      showToast.success(`Visibility changed to ${value}`);
     } catch (err) {
       console.error(err);
-
-      // rollback
       setVisibility((prev: Visibility) => prev);
-
-      toast.error("Failed to update visibility");
+      showToast.error("Failed to update visibility");
     }
   };
 
   const href = routes.dashboardPlaylist(id);
 
   return (
-    <Link
-      to={href}
-      className={`group relative flex h-40 w-full overflow-visible rounded-xl border border-neutral-800 bg-neutral-900/40 shadow-xl backdrop-blur-md transition-all duration-300 hover:border-red-600/50 hover:shadow-[0_0_20px_rgba(220,38,38,0.15)] ${
-        visibilityModel ? "z-40" : "z-0"
-      }`}
-    >
-      {/* Decorative Red Accent Background Hover */}
-      <div className="absolute inset-0 bg-liner-to-r from-red-600/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-0" />
+    <>
+      <Link
+        to={href}
+        className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-md transition-all duration-200 hover:border-white/25 hover:bg-white/[0.05] shadow-lg overflow-hidden"
+        style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+      >
+        <div
+          className="pointer-events-none absolute -top-12 -right-12 h-28 w-28 rounded-full blur-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-300"
+          style={{ backgroundColor: "var(--accent-color)" }}
+        />
 
-      {/* Card Content Wrapper */}
-      <div className="relative z-10 flex flex-row items-center w-full h-full p-3 gap-4">
-        {/* Thumbnail Stack Layout (Left) */}
-        <div className="relative h-full aspect-9/16 md:aspect-2/3 shrink-0 rounded-lg overflow-hidden border border-white/5 bg-neutral-950/85 flex flex-col items-center justify-center shadow-inner group-hover:border-red-600/30 transition-colors duration-300">
-          {/* Layered Cards Effect to represent a playlist/collection */}
-          <div className="absolute top-1.5 w-4/5 h-1 bg-neutral-800/80 rounded-t" />
-          <div className="absolute top-3 w-11/12 h-1 bg-neutral-700/60 rounded-t" />
+        {/* Top Row: Icon + Badges + Action Buttons */}
+        <div className="relative z-10 flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] transition-transform duration-200 group-hover:scale-105">
+              <CgPlayList size={22} style={{ color: "var(--accent-color)" }} />
+            </div>
 
-          {/* Main Icon Container */}
-          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-red-600/10 border border-red-600/20 group-hover:bg-red-600/20 group-hover:scale-110 transition-all duration-300 shadow-[0_0_15px_rgba(220,38,38,0.1)]">
-            <CgPlayList className="text-red-500" size={24} />
-          </div>
-        </div>
-
-        {/* Text details (Right) */}
-        <div className="flex flex-col flex-1 min-w-0 h-full justify-between py-1 gap-1">
-          <div>
-            {/* Badges / Header */}
-            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="px-2 py-0.5 rounded-sm bg-neutral-800 text-neutral-400 text-[9px] font-black tracking-widest uppercase border border-neutral-700">
-                PLAYLIST
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span
+                className="px-2 py-0.5 rounded-md bg-white/[0.06] text-[10px] font-bold tracking-wider uppercase border border-white/10"
+                style={{ color: "var(--accent-color)" }}
+              >
+                Playlist
               </span>
               <span
-                className={`flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-[9px] font-black tracking-widest uppercase border ${getVisibilityBadgeClass()}`}
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase border ${getVisibilityBadgeClass()}`}
               >
                 {getVisibilityIcon()}
                 {Visibility}
               </span>
             </div>
-
-            {/* Title */}
-            <h3
-              className="text-lg md:text-xl font-bold text-white leading-tight mb-1 truncate group-hover:text-red-500 transition-colors"
-              style={{ fontFamily: "var(--font-bebas)" }}
-            >
-              {name}
-            </h3>
-
-            {/* Description */}
-            <p className="text-neutral-400 text-xs line-clamp-2 pr-4 leading-relaxed">
-              {description || "No description available."}
-            </p>
           </div>
 
-          {/* Footer Metadata & Share Action */}
-          <div className="flex items-center justify-between mt-auto">
-            {created_at ? (
-              <span className="text-[10px] text-neutral-500">
-                Created: {created_at}
-              </span>
-            ) : (
-              <div />
+          <div className="flex items-center gap-1.5 shrink-0">
+            {handleEdit && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleEdit(e, {
+                    id,
+                    name,
+                    description,
+                    visibility: Visibility,
+                  });
+                }}
+                title="Edit playlist"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-neutral-400 transition-colors hover:border-white/25 hover:bg-white/15 hover:text-white cursor-pointer"
+              >
+                <FaPen size={11} />
+              </button>
             )}
 
-            <div className="flex gap-3">
-              {/* Copy button */}
+            <button
+              ref={buttonRef}
+              type="button"
+              onClick={handleChangeVisibility}
+              title="Change visibility"
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-neutral-400 transition-colors hover:border-white/25 hover:bg-white/15 hover:text-white cursor-pointer"
+            >
+              <FaEye size={12} />
+            </button>
 
+            {Visibility !== "private" && (
               <button
-                onClick={(e) => handleDelete(e, id)}
-                title="Delete playlist"
-                className="flex items-center justify-center w-8 h-8 rounded-full bg-neutral-800/80 border border-neutral-700/60 hover:bg-red-600 hover:border-red-500 text-neutral-400 hover:text-white transition-all duration-200 cursor-pointer shadow-md hover:scale-105 active:scale-95"
+                type="button"
+                onClick={handleCopyLink}
+                title="Copy share link"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-neutral-400 transition-colors hover:border-white/25 hover:bg-white/15 hover:text-white cursor-pointer"
               >
-                <FaTrash size={12} />
+                <FaShareAlt size={11} />
               </button>
+            )}
 
-              {Visibility !== "private" ? (
-                <button
-                  onClick={handleCopyLink}
-                  title="Copy share link"
-                  className="flex items-center justify-center w-8 h-8 rounded-full bg-neutral-800/80 border border-neutral-700/60 hover:bg-red-600 hover:border-red-500 text-neutral-400 hover:text-white transition-all duration-200 cursor-pointer shadow-md hover:scale-105 active:scale-95"
-                >
-                  <FaShareAlt size={12} />
-                </button>
-              ) : null}
-              {/* Visibility */}
-              <div className="relative">
-                <button
-                  ref={buttonRef}
-                  type="button"
-                  onClick={handleChangeVisibility}
-                  title="Change visibility"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-700/60 bg-neutral-800/80 text-neutral-400 shadow-md transition-all duration-200 hover:scale-105 hover:border-red-500 hover:bg-red-600 hover:text-white active:scale-95 cursor-pointer"
-                >
-                  <FaEye size={12} />
-                </button>
-
-                {visibilityModel && (
-                  <div
-                    ref={menuRef}
-                    role="menu"
-                    style={{ top: menuPos.top, left: menuPos.left }}
-                    className="fixed z-[200] w-44 overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 py-1 shadow-[0_12px_40px_rgba(0,0,0,0.65)]"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
-                  >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleSetVisibility("public");
-                      }}
-                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-800"
-                    >
-                      <FaGlobe className="text-emerald-500" /> Public
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleSetVisibility("unlisted");
-                      }}
-                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-800"
-                    >
-                      <FaLink className="text-amber-500" /> Unlisted
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleSetVisibility("private");
-                      }}
-                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-neutral-200 hover:bg-neutral-800"
-                    >
-                      <FaLock className="text-red-500" /> Private
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleDelete(e, id);
+              }}
+              title="Delete playlist"
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-neutral-400 transition-colors hover:border-red-500/60 hover:bg-red-600 hover:text-white cursor-pointer"
+            >
+              <FaTrash size={11} />
+            </button>
           </div>
         </div>
-      </div>
-    </Link>
+
+        {/* Title & Description */}
+        <div className="relative z-10 mt-4">
+          <h3 className="text-lg font-semibold text-white leading-snug truncate group-hover:text-neutral-100">
+            {name}
+          </h3>
+          <p className="mt-1 text-xs text-neutral-400 line-clamp-2 leading-relaxed min-h-[2.25rem]">
+            {description || "No description available."}
+          </p>
+        </div>
+
+        {/* Footer */}
+        <div className="relative z-10 mt-4 flex items-center justify-between border-t border-white/8 pt-3 text-[11px] text-neutral-500">
+          <span>
+            {created_at
+              ? new Date(created_at).toLocaleDateString(undefined, {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })
+              : "Collection"}
+          </span>
+          <span
+            className="inline-flex items-center gap-1.5 font-semibold opacity-80 group-hover:opacity-100 transition-opacity"
+            style={{ color: "var(--accent-color)" }}
+          >
+            <span>Open</span>
+            <FaArrowRight
+              size={10}
+              className="transition-transform group-hover:translate-x-0.5"
+            />
+          </span>
+        </div>
+      </Link>
+
+      {visibilityModel &&
+        createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            style={{
+              top: menuPos.top,
+              left: menuPos.left,
+              fontFamily: "var(--font-roboto), sans-serif",
+            }}
+            className="fixed z-[9998] w-44 overflow-hidden rounded-2xl border border-white/15 bg-neutral-950/95 p-1.5 backdrop-blur-xl shadow-[0_14px_40px_rgba(0,0,0,0.8)]"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
+            {(
+              [
+                {
+                  value: "public",
+                  label: "Public",
+                  icon: <FaGlobe className="text-emerald-400" />,
+                },
+                {
+                  value: "unlisted",
+                  label: "Unlisted",
+                  icon: <FaLink className="text-amber-400" />,
+                },
+                {
+                  value: "private",
+                  label: "Private",
+                  icon: <FaLock className="text-neutral-300" />,
+                },
+              ] as const
+            ).map((opt) => {
+              const active = Visibility === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="menuitem"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleSetVisibility(opt.value);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${
+                    active
+                      ? "bg-white/10 text-white"
+                      : "text-neutral-300 hover:bg-white/[0.06] hover:text-white"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    {opt.icon}
+                    <span>{opt.label}</span>
+                  </span>
+                  {active && (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: "var(--accent-color)" }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }
