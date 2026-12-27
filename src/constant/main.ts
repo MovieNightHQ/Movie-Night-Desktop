@@ -99,11 +99,11 @@ export const navigationLinks = [
 ];
 
 export const discoverLinks = [
-  { href: "/category?cat=trending", label: "Trending" },
-  { href: "/category?cat=top_rated", label: "Top Rated" },
-  { href: "/category?cat=popular", label: "Popular" },
-  { href: "/category?cat=upcoming", label: "Upcoming" },
-  { href: "/category?cat=now_playing", label: "Now Playing" },
+  { href: "/category/trending", label: "Trending" },
+  { href: "/category/top_rated", label: "Top Rated" },
+  { href: "/category/popular", label: "Popular" },
+  { href: "/category/upcoming", label: "Upcoming" },
+  { href: "/category/now_playing", label: "Now Playing" },
 ];
 
 export const socialMedia = [
@@ -114,33 +114,33 @@ export const socialMedia = [
 ];
 
 export const categories = [
-  { name: "Trending", icon: LuTrendingUp, href: "/category?cat=trending" },
-  { name: "Popular", icon: LuFlame, href: "/category?cat=popular" },
-  { name: "Top Rated", icon: LuStar, href: "/category?cat=top_rated" },
-  { name: "Upcoming", icon: LuCalendar, href: "/category?cat=upcoming" },
-  { name: "Now Playing", icon: LuPlay, href: "/category?cat=now_playing" },
+  { name: "Trending", icon: LuTrendingUp, href: "/category/trending" },
+  { name: "Popular", icon: LuFlame, href: "/category/popular" },
+  { name: "Top Rated", icon: LuStar, href: "/category/top_rated" },
+  { name: "Upcoming", icon: LuCalendar, href: "/category/upcoming" },
+  { name: "Now Playing", icon: LuPlay, href: "/category/now_playing" },
 ];
 
 export const genres = [
-  { name: "Action", icon: FaFistRaised, href: "/category?cat=action" },
-  { name: "Adventure", icon: FaMountain, href: "/category?cat=adventure" },
-  { name: "Animation", icon: MdAnimation, href: "/category?cat=animation" },
-  { name: "Comedy", icon: FaLaughSquint, href: "/category?cat=comedy" },
-  { name: "Crime", icon: FaMask, href: "/category?cat=crime" },
-  { name: "Documentary", icon: FaFileAlt, href: "/category?cat=documentary" },
-  { name: "Drama", icon: FaTheaterMasks, href: "/category?cat=drama" },
-  { name: "Family", icon: FaUserFriends, href: "/category?cat=family" },
-  { name: "Fantasy", icon: FaMagic, href: "/category?cat=fantasy" },
-  { name: "History", icon: FaHistory, href: "/category?cat=history" },
-  { name: "Horror", icon: FaGhost, href: "/category?cat=horror" },
-  { name: "Music", icon: FaMusic, href: "/category?cat=music" },
-  { name: "Mystery", icon: FaSearch, href: "/category?cat=mystery" },
-  { name: "Romance", icon: FaHeart, href: "/category?cat=romance" },
-  { name: "Science Fiction", icon: FaRocket, href: "/category?cat=science-fiction" },
-  { name: "TV Movie", icon: FaTv, href: "/category?cat=tv-movie" },
-  { name: "Thriller", icon: FaSkull, href: "/category?cat=thriller" },
-  { name: "War", icon: FaFlag, href: "/category?cat=war" },
-  { name: "Western", icon: FaHatCowboy, href: "/category?cat=western" },
+  { name: "Action", icon: FaFistRaised, href: "/category/action" },
+  { name: "Adventure", icon: FaMountain, href: "/category/adventure" },
+  { name: "Animation", icon: MdAnimation, href: "/category/animation" },
+  { name: "Comedy", icon: FaLaughSquint, href: "/category/comedy" },
+  { name: "Crime", icon: FaMask, href: "/category/crime" },
+  { name: "Documentary", icon: FaFileAlt, href: "/category/documentary" },
+  { name: "Drama", icon: FaTheaterMasks, href: "/category/drama" },
+  { name: "Family", icon: FaUserFriends, href: "/category/family" },
+  { name: "Fantasy", icon: FaMagic, href: "/category/fantasy" },
+  { name: "History", icon: FaHistory, href: "/category/history" },
+  { name: "Horror", icon: FaGhost, href: "/category/horror" },
+  { name: "Music", icon: FaMusic, href: "/category/music" },
+  { name: "Mystery", icon: FaSearch, href: "/category/mystery" },
+  { name: "Romance", icon: FaHeart, href: "/category/romance" },
+  { name: "Science Fiction", icon: FaRocket, href: "/category/science-fiction" },
+  { name: "TV Movie", icon: FaTv, href: "/category/tv-movie" },
+  { name: "Thriller", icon: FaSkull, href: "/category/thriller" },
+  { name: "War", icon: FaFlag, href: "/category/war" },
+  { name: "Western", icon: FaHatCowboy, href: "/category/western" },
 ];
 
 

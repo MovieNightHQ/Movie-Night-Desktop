@@ -1,4 +1,4 @@
-import { supabaseClient } from "../supabase";
+import { supabaseClient } from "@/lib/supabase";
 
 export async function fetchWatchServer(type: "movie" | "tv") {
   try {

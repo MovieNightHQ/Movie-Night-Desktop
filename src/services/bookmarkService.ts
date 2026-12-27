@@ -1,5 +1,5 @@
 import { supabaseClient } from "@/lib/supabase";
-import { BookmarkData } from "@/constant/types";
+import type { BookmarkData } from "@/constant/types";
 
 export async function fetchStatusCount(): Promise<Record<string, number>> {
   try {

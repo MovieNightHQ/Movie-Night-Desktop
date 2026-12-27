@@ -1,6 +1,11 @@
 import Hashids from "hashids";
 
-const hashids = new Hashids(process.env.NEXT_PUBLIC_HASH_SALT!, 8);
+const salt =
+  import.meta.env.VITE_HASH_SALT ||
+  import.meta.env.NEXT_PUBLIC_HASH_SALT ||
+  "movie-night-salt";
+
+const hashids = new Hashids(salt, 8);
 
 export function encodeId(id: number) {
   return hashids.encode(id);

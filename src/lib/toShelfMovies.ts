@@ -1,4 +1,4 @@
-import { Movie } from "@/constant/types";
+import type { Movie } from "@/constant/types";
 
 type ShelfItem = {
   id: number;

@@ -1,4 +1,4 @@
-import { toast as reactToastify, ToastOptions } from "react-toastify";
+import { toast as reactToastify, type ToastOptions } from "react-toastify";
 
 const defaultOptions: ToastOptions = {
   position: "top-right",
