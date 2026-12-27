@@ -224,18 +224,34 @@ export default function DesktopSidebar({
                   style={{ backgroundColor: "var(--accent-color)" }}
                 />
               )}
-              <LuUser
-                size={15}
-                strokeWidth={1.75}
-                className={
-                  accountActive
-                    ? ""
-                    : "text-neutral-500 group-hover:text-white"
-                }
-                style={accountActive ? { color: "var(--accent-color)" } : undefined}
-              />
-              {!collapsed && <span>Account</span>}
-              <NavTooltip label="Account" show={collapsed} />
+              {storeUserName?.avatar ? (
+                <div className="relative h-5 w-5 shrink-0 overflow-hidden rounded-md border border-white/15">
+                  <AppImage
+                    src={storeUserName.avatar}
+                    alt={userName || "Account"}
+                    width={20}
+                    height={20}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ) : (
+                <LuUser
+                  size={15}
+                  strokeWidth={1.75}
+                  className={
+                    accountActive
+                      ? ""
+                      : "text-neutral-500 group-hover:text-white"
+                  }
+                  style={
+                    accountActive ? { color: "var(--accent-color)" } : undefined
+                  }
+                />
+              )}
+              {!collapsed && (
+                <span className="truncate">{userName || "Account"}</span>
+              )}
+              <NavTooltip label={userName || "Account"} show={collapsed} />
             </Link>
           )}
 

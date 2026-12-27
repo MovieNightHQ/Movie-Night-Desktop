@@ -7,46 +7,48 @@ import {
   type ReactNode,
 } from "react";
 import { Link, useLocation } from "react-router-dom";
-import AppImage from "@/components/ui/AppImage";
 import {
-  FaFilm,
-  FaCompass,
-  FaWandMagicSparkles,
+  FaBookmark,
   FaCircleExclamation,
+  FaCloudArrowUp,
+  FaCommentDots,
   FaSpinner,
 } from "react-icons/fa6";
 import { MdPlaylistPlay } from "react-icons/md";
+import AppImage from "@/components/ui/AppImage";
+import { routes } from "@/lib/routes";
 
 const highlights = [
   {
-    icon: FaFilm,
-    label: "Home theater library",
-    detail: "Movies and series in one place",
-  },
-  {
-    icon: FaCompass,
-    label: "Explore catalog",
-    detail: "Filter by genre, year, and rating",
+    icon: FaBookmark,
+    label: "Saved Bookmarks",
+    detail: "Keep favorite movies & series in one place",
   },
   {
     icon: MdPlaylistPlay,
-    label: "Playlists & bookmarks",
-    detail: "Pick up exactly where you left off",
+    label: "Custom Playlists",
+    detail: "Create, organize & share watchlists",
   },
   {
-    icon: FaWandMagicSparkles,
-    label: "NightGuide AI",
-    detail: "Mood-based recommendations",
+    icon: FaCommentDots,
+    label: "Comments & Reviews",
+    detail: "Join discussions on titles you watch",
+  },
+  {
+    icon: FaCloudArrowUp,
+    label: "Cloud Account Sync",
+    detail: "Your library stays synced across sessions",
   },
 ];
 
 type AuthScreenProps = {
-  mode: "login" | "signup";
+  mode: "login" | "signup" | "forgot";
   title: string;
   subtitle: string;
   asideTitle: string;
   asideBody: string;
-  signupStep?: 1 | 2;
+  step?: 1 | 2;
+  stepLabels?: [string, string];
   children: ReactNode;
 };
 
@@ -56,49 +58,66 @@ export default function AuthScreen({
   subtitle,
   asideTitle,
   asideBody,
-  signupStep,
+  step,
+  stepLabels = ["Details", "Verify"],
   children,
 }: AuthScreenProps) {
   const { pathname } = useLocation();
+  const isLogin = mode === "login" || pathname?.startsWith("/account/login");
+  const isSignup = mode === "signup" || pathname?.startsWith("/account/signup");
 
   return (
-    <div className="relative flex  min-h-full w-full text-white selection:bg-red-600 selection:text-white">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div className="relative flex min-h-full w-full bg-black text-white">
+      {/* Ambient Backdrop */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <AppImage
           src="/install_page_background.png"
           alt=""
           fill
-          className="object-cover object-center opacity-45 brightness-90 contrast-105"
+          className="object-cover object-center opacity-25 brightness-75"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-black/90 via-black/75 to-black/92" />
-        <div className="absolute top-[-12%] left-[8%] h-[460px] w-[460px] rounded-full bg-red-600/16 blur-[150px]" />
-        <div className="absolute bottom-[-18%] right-[-8%] h-[400px] w-[400px] rounded-full bg-red-900/22 blur-[140px]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-black/90 via-black/80 to-black" />
+        <div
+          className="absolute -top-24 left-[10%] h-[420px] w-[420px] rounded-full blur-[160px] opacity-20"
+          style={{ backgroundColor: "var(--accent-color)" }}
+        />
+        <div
+          className="absolute -bottom-32 right-[-6%] h-[360px] w-[360px] rounded-full blur-[150px] opacity-15"
+          style={{ backgroundColor: "var(--accent-color)" }}
+        />
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-6xl items-center px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <div className="grid w-full items-stretch gap-5 lg:grid-cols-[0.92fr_1.08fr] lg:gap-7">
-          <section className="relative flex flex-col overflow-hidden rounded-[2rem] bg-neutral-800/15 shadow-md shadow-neutral-900/80 ring-1 ring-neutral-800 backdrop-blur-2xl">
-            <div className="h-1 w-full bg-gradient-to-r from-red-600 via-rose-600 to-transparent" />
-            <div className="pointer-events-none absolute -right-16 top-10 h-48 w-48 rounded-full bg-red-600/10 blur-[70px]" />
+      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-6xl items-center px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid w-full items-stretch gap-6 lg:grid-cols-[0.94fr_1.06fr]">
+          {/* Auth Card */}
+          <section className="relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] shadow-2xl backdrop-blur-2xl">
+            <div
+              className="h-1 w-full"
+              style={{
+                background:
+                  "linear-gradient(90deg, var(--accent-color), transparent)",
+              }}
+            />
 
-            <div className="relative border-b border-neutral-800/80 px-3 pt-3 sm:px-4">
-              <div className="mb-3 flex items-center gap-3 px-1 lg:hidden">
-                <Link to="/" className="flex items-center gap-3">
-                  <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-red-600/40 bg-black shadow-[0_0_15px_var(--accent-glow)]">
+            {/* Top Tab Switcher */}
+            <div
+              className="border-b border-white/10 px-4 pt-4 pb-3"
+              style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+            >
+              <div className="mb-3 flex items-center gap-3 lg:hidden">
+                <Link to={routes.home()} className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-black">
                     <AppImage
                       src="/favicon.png"
                       alt="Movie Night"
-                      width={32}
-                      height={32}
+                      width={28}
+                      height={28}
                       className="object-contain"
                     />
                   </div>
                   <div className="flex flex-col">
-                    <span
-                      className="text-xl font-bold uppercase tracking-widest text-white"
-                      style={{ fontFamily: "var(--font-bebas)" }}
-                    >
+                    <span className="text-base font-bold uppercase tracking-widest text-white">
                       Movie Night
                     </span>
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
@@ -108,113 +127,181 @@ export default function AuthScreen({
                 </Link>
               </div>
 
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-black/40 p-1 ring-1 ring-neutral-800">
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-black/50 p-1">
                 <Link
-                  to="/account/login"
+                  to={routes.login()}
                   className={`rounded-lg px-3 py-2 text-center text-xs font-semibold transition-all ${
-                    mode === "login" || pathname?.startsWith("/account/login")
-                      ? "bg-red-600 text-white shadow-lg shadow-red-950/50"
-                      : "text-neutral-400 hover:bg-neutral-900/80 hover:text-white"
+                    isLogin
+                      ? "text-white shadow-md"
+                      : "text-neutral-400 hover:bg-white/[0.05] hover:text-white"
                   }`}
+                  style={
+                    isLogin
+                      ? {
+                          backgroundColor: "var(--accent-color)",
+                          boxShadow: "0 4px 14px var(--accent-glow)",
+                        }
+                      : undefined
+                  }
                 >
                   Sign in
                 </Link>
                 <Link
-                  to="/account/signup"
+                  to={routes.signup()}
                   className={`rounded-lg px-3 py-2 text-center text-xs font-semibold transition-all ${
-                    mode === "signup" || pathname?.startsWith("/account/signup")
-                      ? "bg-red-600 text-white shadow-lg shadow-red-950/50"
-                      : "text-neutral-400 hover:bg-neutral-900/80 hover:text-white"
+                    isSignup
+                      ? "text-white shadow-md"
+                      : "text-neutral-400 hover:bg-white/[0.05] hover:text-white"
                   }`}
+                  style={
+                    isSignup
+                      ? {
+                          backgroundColor: "var(--accent-color)",
+                          boxShadow: "0 4px 14px var(--accent-glow)",
+                        }
+                      : undefined
+                  }
                 >
                   Create account
                 </Link>
               </div>
             </div>
 
-            <div className="relative flex flex-1 flex-col p-5 sm:p-7">
-              {mode === "signup" && (
-                <ol className="mb-5 flex items-center gap-3">
+            <div className="flex flex-1 flex-col p-6 sm:p-8">
+              {step && (
+                <ol
+                  className="mb-5 flex items-center gap-3"
+                  style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+                >
                   <StepDot
                     index={1}
-                    active={signupStep === 1}
-                    done={(signupStep ?? 1) > 1}
-                    label="Details"
+                    active={step === 1}
+                    done={step > 1}
+                    label={stepLabels[0]}
                   />
-                  <span className="h-px flex-1 bg-neutral-800" />
+                  <span className="h-px flex-1 bg-white/10" />
                   <StepDot
                     index={2}
-                    active={signupStep === 2}
+                    active={step === 2}
                     done={false}
-                    label="Verify"
+                    label={stepLabels[1]}
                   />
                 </ol>
               )}
 
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-neutral-500">
-                {mode === "login" ? "Welcome back" : signupStep === 2 ? "Almost there" : "New account"}
-              </span>
-              <h1
-                className="mt-1.5 text-4xl font-black tracking-widest text-white"
-                style={{ fontFamily: "var(--font-bebas)" }}
+              <span
+                className="text-[11px] font-bold uppercase tracking-widest"
+                style={{
+                  color: "var(--accent-color)",
+                  fontFamily: "var(--font-roboto), sans-serif",
+                }}
               >
+                {mode === "login"
+                  ? "Welcome back"
+                  : mode === "forgot"
+                    ? "Account recovery"
+                    : step === 2
+                      ? "Almost there"
+                      : "New account"}
+              </span>
+
+              <h1 className="mt-1.5 text-3xl sm:text-4xl font-bold uppercase tracking-wide text-white">
                 {title}
               </h1>
-              <p className="mt-1.5 text-sm font-medium leading-relaxed text-neutral-400">
+              <p
+                className="mt-1.5 text-xs sm:text-sm leading-relaxed text-neutral-400"
+                style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+              >
                 {subtitle}
               </p>
 
-              <div className="mt-6 flex flex-1 flex-col">{children}</div>
+              <div
+                className="mt-6 flex flex-1 flex-col"
+                style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+              >
+                {children}
+              </div>
             </div>
           </section>
 
-          <aside className="hidden min-h-[560px] flex-col justify-between overflow-hidden rounded-[2rem] bg-neutral-800/10 p-8 ring-1 ring-neutral-800 shadow-md shadow-neutral-900/80 backdrop-blur-2xl lg:flex">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-red-800/60 bg-black/70 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-red-400 shadow-lg shadow-red-950/40">
-                <FaFilm size={11} />
-                Desktop Edition
-              </span>
-              <h2
-                className="mt-6 max-w-md text-5xl font-black tracking-widest text-white"
-                style={{ fontFamily: "var(--font-bebas)" }}
-              >
+          {/* Aside Panel */}
+          <aside className="relative hidden min-h-[560px] flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-white/[0.02] p-8 backdrop-blur-2xl lg:flex">
+            <div
+              className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full blur-[120px] opacity-20"
+              style={{ backgroundColor: "var(--accent-color)" }}
+            />
+
+            <div className="relative z-10">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5">
+                <AppImage
+                  src="/favicon.png"
+                  alt="Movie Night"
+                  width={16}
+                  height={16}
+                  className="object-contain"
+                />
+                <span
+                  className="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-200"
+                  style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+                >
+                  Movie Night Desktop
+                </span>
+              </div>
+
+              <h2 className="mt-6 max-w-md text-4xl font-bold uppercase tracking-wide leading-[1.1] text-white">
                 {asideTitle}
               </h2>
-              <p className="mt-3 max-w-md text-sm font-medium leading-relaxed text-neutral-400">
+              <p
+                className="mt-3 max-w-md text-sm leading-relaxed text-neutral-400"
+                style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+              >
                 {asideBody}
               </p>
             </div>
 
-            <ul className="mt-8 space-y-1">
+            {/* 2x2 Bento Perks */}
+            <div
+              className="relative z-10 my-8 grid grid-cols-2 gap-3"
+              style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+            >
               {highlights.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <li
+                  <div
                     key={item.label}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-neutral-400 transition-colors hover:bg-neutral-900/80 hover:text-white"
+                    className="rounded-2xl border border-white/10 bg-black/40 p-4 transition-colors hover:border-white/20 hover:bg-white/[0.04]"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-red-600/30 bg-black text-red-500 shadow-[0_0_15px_var(--accent-glow)]">
-                      <Icon size={14} />
-                    </span>
-                    <span className="flex min-w-0 flex-col">
-                      <span className="text-xs font-semibold text-white">
-                        {item.label}
-                      </span>
-                      <span className="text-[11px] text-neutral-500">
-                        {item.detail}
-                      </span>
-                    </span>
-                  </li>
+                    <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+                      <Icon
+                        size={15}
+                        style={{ color: "var(--accent-color)" }}
+                      />
+                    </div>
+                    <p className="text-xs font-semibold text-white">
+                      {item.label}
+                    </p>
+                    <p className="mt-1 text-[11px] leading-snug text-neutral-400">
+                      {item.detail}
+                    </p>
+                  </div>
                 );
               })}
-            </ul>
+            </div>
 
-            <Link
-              to="/"
-              className="mt-6 inline-flex w-fit items-center gap-2 rounded-xl border border-neutral-800 bg-black/40 px-3.5 py-2 text-xs font-semibold text-neutral-400 transition-colors hover:border-neutral-600 hover:text-white"
+            <div
+              className="relative z-10 flex items-center justify-between border-t border-white/10 pt-5"
+              style={{ fontFamily: "var(--font-roboto), sans-serif" }}
             >
-              Continue browsing without an account
-            </Link>
+              <span className="text-xs text-neutral-500">
+                Prefer browsing locally?
+              </span>
+              <Link
+                to={routes.home()}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-neutral-200 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
+              >
+                Continue as Guest
+              </Link>
+            </div>
           </aside>
         </div>
       </div>
@@ -238,14 +325,22 @@ function StepDot({
       <span
         className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
           active || done
-            ? "bg-red-600 text-white shadow-md shadow-red-950/40"
-            : "bg-neutral-900 text-neutral-500 ring-1 ring-neutral-800"
+            ? "text-white"
+            : "bg-white/5 text-neutral-500 border border-white/10"
         }`}
+        style={
+          active || done
+            ? {
+                backgroundColor: "var(--accent-color)",
+                boxShadow: "0 0 10px var(--accent-glow)",
+              }
+            : undefined
+        }
       >
         {done ? "✓" : index}
       </span>
       <span
-        className={`text-[10px] font-extrabold uppercase tracking-widest ${
+        className={`text-[11px] font-bold uppercase tracking-widest ${
           active ? "text-white" : "text-neutral-500"
         }`}
       >
@@ -256,23 +351,23 @@ function StepDot({
 }
 
 export const authInputClass =
-  "w-full bg-neutral-900/90 border border-neutral-800 focus:border-red-600/70 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none transition-all shadow-inner disabled:opacity-60";
+  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 transition-colors focus:border-white/30 focus:bg-white/[0.06] focus:outline-none disabled:opacity-60";
 
 export const authLabelClass =
-  "block text-[10px] font-extrabold uppercase tracking-widest text-neutral-500 mb-1.5";
+  "mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-neutral-400";
 
 export const authPrimaryButtonClass =
-  "w-full inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white font-semibold text-sm py-2.5 rounded-xl transition-all duration-200 shadow-lg shadow-red-950/50 disabled:opacity-55 disabled:hover:bg-red-600 disabled:cursor-not-allowed";
+  "inline-flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-white transition-all hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer";
 
 export const authSecondaryButtonClass =
-  "w-full bg-neutral-900/90 border border-neutral-800 hover:border-neutral-600 hover:bg-neutral-800 text-white font-semibold text-sm py-2.5 rounded-xl transition-all duration-200 flex items-center justify-center gap-3 disabled:opacity-55 disabled:cursor-not-allowed";
+  "flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-sm font-semibold text-white transition-colors hover:border-white/25 hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer";
 
 export function AuthAlert({ message }: { message: string | null }) {
   if (!message) return null;
   return (
     <div
       role="alert"
-      className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-600/35 bg-red-950/45 px-3.5 py-2.5 text-sm text-red-100"
+      className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-500/35 bg-red-500/10 px-3.5 py-2.5 text-xs sm:text-[13px] text-red-200"
     >
       <FaCircleExclamation className="mt-0.5 shrink-0 text-red-400" size={14} />
       <p className="leading-relaxed">{message}</p>
@@ -310,14 +405,16 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
             ref={ref}
             id={fieldId}
             aria-invalid={Boolean(error)}
-            className={`${authInputClass} ${icon ? "pl-10" : ""} ${trailing ? "pr-11" : ""} ${
-              error ? "border-red-600/70" : ""
-            } ${className}`}
+            className={`${authInputClass} ${icon ? "pl-10" : ""} ${
+              trailing ? "pr-11" : ""
+            } ${error ? "border-red-500/60 focus:border-red-500" : ""} ${className}`}
             {...inputProps}
           />
           {trailing}
         </div>
-        {error ? <p className="mt-1.5 text-xs text-red-400">{error}</p> : null}
+        {error ? (
+          <p className="mt-1.5 text-xs text-red-400">{error}</p>
+        ) : null}
       </div>
     );
   },
@@ -326,12 +423,18 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
 export function AuthPrimaryButton({
   loading,
   children,
+  style,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean }) {
   return (
     <button
       type="submit"
       className={authPrimaryButtonClass}
+      style={{
+        backgroundColor: "var(--accent-color)",
+        boxShadow: "0 6px 20px var(--accent-glow)",
+        ...style,
+      }}
       {...props}
       disabled={props.disabled || loading}
     >
@@ -344,11 +447,11 @@ export function AuthPrimaryButton({
 export function AuthDivider({ label }: { label: string }) {
   return (
     <div className="my-5 flex items-center">
-      <div className="h-px flex-1 bg-neutral-800" />
-      <span className="px-3 text-[10px] font-extrabold uppercase tracking-widest text-neutral-500">
+      <div className="h-px flex-1 bg-white/10" />
+      <span className="px-3 text-[10px] font-bold uppercase tracking-widest text-neutral-500">
         {label}
       </span>
-      <div className="h-px flex-1 bg-neutral-800" />
+      <div className="h-px flex-1 bg-white/10" />
     </div>
   );
 }
@@ -362,7 +465,7 @@ export function PasswordStrength({ password }: { password: string }) {
   ];
   const score = checks.filter(Boolean).length;
   const labels = ["Weak", "Okay", "Strong"];
-  const colors = ["bg-red-600", "bg-amber-500", "bg-emerald-500"];
+  const colors = ["bg-red-500", "bg-amber-500", "bg-emerald-500"];
 
   return (
     <div className="mt-2">
@@ -370,11 +473,13 @@ export function PasswordStrength({ password }: { password: string }) {
         {[0, 1, 2].map((i) => (
           <span
             key={i}
-            className={`h-1 flex-1 rounded-full ${i < score ? colors[score - 1] : "bg-neutral-800"}`}
+            className={`h-1 flex-1 rounded-full ${
+              i < score ? colors[score - 1] : "bg-white/10"
+            }`}
           />
         ))}
       </div>
-      <p className="mt-1.5 text-[11px] text-neutral-500">
+      <p className="mt-1.5 text-[11px] text-neutral-400">
         {labels[score - 1]}. Use 8+ characters with letters and a number.
       </p>
     </div>
@@ -385,10 +490,12 @@ export function OtpInput({
   value,
   onChange,
   disabled,
+  length = 8,
 }: {
   value: string;
   onChange: (next: string) => void;
   disabled?: boolean;
+  length?: number;
 }) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -397,15 +504,19 @@ export function OtpInput({
   }, []);
 
   const setDigit = (index: number, digit: string) => {
-    const next = Array.from({ length: 8 }, (_, i) => value[i] ?? "");
+    const next = Array.from({ length }, (_, i) => value[i] ?? "");
     next[index] = digit;
-    onChange(next.join("").replace(/\s/g, "").slice(0, 8));
-    if (digit && index < 7) refs.current[index + 1]?.focus();
+    onChange(next.join("").replace(/\s/g, "").slice(0, length));
+    if (digit && index < length - 1) refs.current[index + 1]?.focus();
   };
 
   return (
-    <div className="flex justify-between gap-1.5" role="group" aria-label="8-digit verification code">
-      {Array.from({ length: 8 }).map((_, index) => (
+    <div
+      className="flex justify-between gap-1.5"
+      role="group"
+      aria-label={`${length}-digit verification code`}
+    >
+      {Array.from({ length }).map((_, index) => (
         <input
           key={index}
           ref={(el) => {
@@ -431,13 +542,13 @@ export function OtpInput({
             const pasted = e.clipboardData
               .getData("text")
               .replace(/\D/g, "")
-              .slice(0, 8);
+              .slice(0, length);
             if (pasted) {
               onChange(pasted);
-              refs.current[Math.min(pasted.length, 7)]?.focus();
+              refs.current[Math.min(pasted.length, length - 1)]?.focus();
             }
           }}
-          className="h-11 w-full min-w-0 rounded-xl border border-neutral-800 bg-neutral-900/90 text-center text-base font-bold text-white shadow-inner transition-all focus:border-red-600/70 focus:outline-none disabled:opacity-60"
+          className="h-11 w-full min-w-0 rounded-xl border border-white/10 bg-white/[0.04] text-center text-base font-bold text-white transition-colors focus:border-white/35 focus:outline-none disabled:opacity-60"
         />
       ))}
     </div>
