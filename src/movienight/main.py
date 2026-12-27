@@ -238,12 +238,7 @@ DESKTOP_JS = r"""
   document.addEventListener("keydown", function (event) {
     var key = event.key;
     var ctrl = event.ctrlKey || event.metaKey;
-    var api = window.pywebview && window.pywebview.api;
 
-    if (key === "F11") {
-      event.preventDefault();
-      if (api) api.toggle_fullscreen();
-    }
     if (key === "F5" || (ctrl && key.toLowerCase() === "r")) {
       event.preventDefault();
       window.location.reload();
@@ -465,7 +460,10 @@ def main(argv: list[str] | None = None) -> None:
         width=WINDOW_WIDTH,
         height=WINDOW_HEIGHT,
         min_size=(MIN_WIDTH, MIN_HEIGHT),
-        resizable=True,
+        resizable=False,
+        frameless=True,
+        easy_drag=False,
+        fullscreen=True,
         confirm_close=False,
         background_color="#000000",
         text_select=True,
@@ -474,14 +472,7 @@ def main(argv: list[str] | None = None) -> None:
     api.attach(window)
     window.events.loaded += lambda: on_loaded(window)
 
-    def on_ready() -> None:
-        try:
-            window.maximize()
-        except Exception:
-            logging.exception("Maximize failed")
-
     start_kwargs: dict[str, Any] = {
-        "func": on_ready,
         "debug": dev_mode,
         "private_mode": False,
         "storage_path": storage,
