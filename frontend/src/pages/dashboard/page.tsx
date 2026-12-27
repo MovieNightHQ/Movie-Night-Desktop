@@ -6,7 +6,7 @@ import {
   FaPlayCircle,
 } from "react-icons/fa";
 import DashboardMovieCard from "@/components/cards/DashboardMovieCard";
-import { DashboardSkeleton } from "@/components/Skeleton/Skeleton";
+import { DashboardSkeleton } from "@/pages/dashboard/components/skeleton/DashboardSkeleton";
 import { useDashboardOverview } from "@/hooks/useDashboardData";
 import { routes } from "@/lib/routes";
 import { useUserStore } from "@/store/useUserStore";
