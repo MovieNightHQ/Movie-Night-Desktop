@@ -22,7 +22,7 @@ export function useQuickSearch(isOpen: boolean) {
   const [history, setHistory] = useState<string[]>(readSearchHistory);
 
   const trimmedQuery = query.trim();
-  const debouncedQuery = useDebouncedValue(trimmedQuery, 300);
+  const debouncedQuery = useDebouncedValue(trimmedQuery, 500);
 
   const { data, isFetching } = useSearchMulti(
     { query: debouncedQuery, page: 1 },
