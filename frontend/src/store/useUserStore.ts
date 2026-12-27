@@ -5,6 +5,7 @@ interface User {
   id: string;
   email: string;
   name: string;
+  avatar?: string;
 }
 interface UserSession {
   access_token: string;
@@ -19,6 +20,7 @@ interface UserState {
 
   setUserSession: (usersession: UserSession | null) => void;
   setUser: (user: User | null) => void;
+  updateUserAvatar: (avatar: string) => void;
 
   clearUser: () => void;
 }
@@ -31,6 +33,10 @@ export const useUserStore = create<UserState>()(
 
       setUserSession: (usersession) => set({ usersession }),
       setUser: (user) => set({ user }),
+      updateUserAvatar: (avatar) =>
+        set((state) => ({
+          user: state.user ? { ...state.user, avatar } : null,
+        })),
 
       clearUser: () => set({ user: null }),
     }),

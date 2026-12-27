@@ -28,6 +28,7 @@ export const routes = {
   actor: (encodedId: string) => `/actor/${encodedId}`,
   login: () => "/account/login",
   signup: () => "/account/signup",
+  forgotPassword: () => "/account/forgot-password",
   dashboard: () => "/dashboard",
   dashboardBookmarks: () => "/dashboard/bookmark",
   dashboardPlaylists: () => "/dashboard/playlist",
