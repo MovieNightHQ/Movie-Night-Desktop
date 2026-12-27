@@ -94,6 +94,16 @@ h6 {
   bottom: 18px !important;
 }
 
+.home-hero-swiper .hero-ken-burns {
+  transform: scale(1);
+  transition: transform 6.5s ease-out;
+  will-change: transform;
+}
+
+.home-hero-swiper .swiper-slide-active .hero-ken-burns {
+  transform: scale(1.06);
+}
+
 @media (min-width: 1024px) {
   .home-hero-swiper .swiper-pagination {
     padding-right: 3rem;

@@ -47,25 +47,6 @@ export function CastCardSkeleton() {
   );
 }
 
-export function BannerSkeleton() {
-  return (
-    <div className="w-full h-96 min-h-[480px] relative p-4">
-      <div className="w-full h-full rounded-2xl bg-neutral-900/60 ring-1 ring-neutral-800 p-8 flex flex-col justify-end overflow-hidden relative">
-        <Skeleton height="100%" className="absolute inset-0" />
-        <div className="relative z-10 space-y-4 max-w-xl">
-          <Skeleton height={48} width="70%" />
-          <div className="flex gap-2">
-            <Skeleton height={24} width={80} />
-            <Skeleton height={24} width={60} />
-            <Skeleton height={24} width={100} />
-          </div>
-          <Skeleton height={18} count={3} />
-          <Skeleton height={40} width={140} borderRadius={8} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function SectionSkeleton() {
   return (

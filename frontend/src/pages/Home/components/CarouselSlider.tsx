@@ -1,68 +1,92 @@
-import { Link } from "react-router-dom";
-import AppImage from "../../../components/ui/AppImage";
-import { ShipsBanner, StarRatingBanner } from "../../../components/ships";
+import { FaStar } from "react-icons/fa";
 import { FaCircleInfo } from "react-icons/fa6";
-import { routes } from "@/lib/routes";
+import { Link } from "react-router-dom";
+import AppImage from "@/components/ui/AppImage";
 import { backdropUrl } from "@/constant/main";
+import type { Genre, Movie } from "@/constant/types";
 import { encodeId } from "@/lib/hash";
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
+import { routes } from "@/lib/routes";
+
+interface CarouselSliderProps {
+  item: Movie;
+  index: number;
+  genres: Genre[];
+}
 
 export default function CarouselSlider({
   item,
   index,
   genres,
-}: {
-  item: any;
-  index: number;
-  genres: any[];
-}) {
+}: CarouselSliderProps) {
   const title = item.title || item.name || "Untitled";
   const year = (item.release_date || item.first_air_date || "").split("-")[0];
+  const rating = item.vote_average ? item.vote_average.toFixed(1) : null;
   const href = routes.movie(encodeId(item.id));
-  const getGenreNames = (ids: number[]) =>
-    ids
-      .map((id) => genres.find((g) => g.id === id)?.name)
-      .filter((name): name is string => Boolean(name));
+
+  const genreNames = (item.genre_ids ?? [])
+    .map((id) => genres.find((g) => g.id === id)?.name)
+    .filter((name): name is string => Boolean(name))
+    .slice(0, 3);
+
   return (
-    <div className="relative w-full h-full">
+    <div className="relative w-full h-full select-none">
       <AppImage
         src={backdropUrl + item.backdrop_path}
         alt={title}
         fill
         priority={index === 0}
-        className="object-cover object-center rounded-2xl"
+        className="hero-ken-burns object-cover object-center"
       />
-      <div className="absolute inset-0 bg-linear-to-r from-black/90 to-black/5" />
-      <div className="absolute inset-0 flex flex-col justify-end p-7">
-        <div className="max-w-2xl xl:max-w-3xl space-y-4 md:space-y-5">
-          <h1 className="text-5xl text-white drop-shadow-lg leading-[0.95]">
+
+      {/* Subtle left scrim for text readability + short bottom fade into #000 */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-black via-black/60 to-transparent" />
+
+      <div className="absolute inset-0 flex flex-col justify-end px-8 pb-12 pt-8 md:px-12 md:pb-14">
+        <div className="max-w-2xl space-y-3.5">
+          {/* Featured badge */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-neutral-200 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+            <span>Featured • #{index + 1} Trending</span>
+          </div>
+
+          {/* Title */}
+          <h1 className="text-4xl md:text-6xl font-bold tracking-wide text-white drop-shadow-lg leading-[0.95]">
             {title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-2 md:gap-3 text-gray-200">
-            <ShipsBanner
-              ship={<StarRatingBanner rating={item.vote_average} />}
-            />
-            {year ? <ShipsBanner ship={year} /> : null}
-            {getGenreNames(item.genre_ids)
-              .slice(0, 3)
-              .map((name) => (
-                <ShipsBanner key={name} ship={name} />
-              ))}
+          {/* Single-line metadata */}
+          <div className="flex flex-wrap items-center gap-2.5 text-sm font-medium text-neutral-200">
+            {rating && (
+              <span className="inline-flex items-center gap-1.5 text-amber-400 font-semibold">
+                <FaStar size={13} />
+                {rating}
+              </span>
+            )}
+            {rating && (year || genreNames.length > 0) && (
+              <span className="text-neutral-500">•</span>
+            )}
+            {year && <span>{year}</span>}
+            {year && genreNames.length > 0 && (
+              <span className="text-neutral-500">•</span>
+            )}
+            {genreNames.length > 0 && (
+              <span className="text-neutral-300">{genreNames.join(", ")}</span>
+            )}
           </div>
 
+          {/* Overview */}
           {item.overview ? (
-            <p className="text-neutral-300 line-clamp-3 max-w-xl text-sm leading-relaxed">
+            <p className="text-neutral-300/95 line-clamp-3 max-w-xl text-sm leading-relaxed">
               {item.overview}
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          {/* Single CTA: More info */}
+          <div className="pt-2">
             <Link
               to={href}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/20 ring-1 ring-white/20 text-white text-sm font-semibold rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/15 hover:bg-white/25 ring-1 ring-white/20 text-white text-sm font-semibold rounded-xl backdrop-blur-md transition-all"
             >
               <FaCircleInfo size={16} />
               More info

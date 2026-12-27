@@ -23,5 +23,7 @@ export function useBannerMovies() {
     slides,
     genres,
     isLoading: trendingQuery.isLoading || genresQuery.isLoading,
+    isError: trendingQuery.isError || genresQuery.isError,
+    refetch: () => Promise.all([trendingQuery.refetch(), genresQuery.refetch()]),
   };
 }
