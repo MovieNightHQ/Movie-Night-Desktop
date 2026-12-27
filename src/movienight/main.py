@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import http.server
 import logging
 import mimetypes
@@ -22,6 +23,7 @@ import webview
 from movienight.config import (
     APP_NAME,
     APP_VERSION,
+    DEFAULT_DEV_PORT,
     MIN_HEIGHT,
     MIN_WIDTH,
     WINDOW_HEIGHT,
@@ -30,8 +32,11 @@ from movienight.config import (
     get_base_path,
     get_executable_path,
     get_frontend_dir,
+    get_frontend_src_dir,
     get_icon_path,
+    is_dev_mode_env,
 )
+from movienight.dev_server import start_vite_dev_server, stop_vite_dev_server
 
 for _ext, _mime in (
     (".js", "application/javascript"),
@@ -218,9 +223,10 @@ DESKTOP_JS = r"""
 
 
 class DesktopApi:
-    def __init__(self) -> None:
+    def __init__(self, dev_mode: bool = False) -> None:
         self._window: Any = None
         self._fullscreen = False
+        self._dev_mode = dev_mode
 
     def attach(self, window: Any) -> None:
         self._window = window
@@ -274,7 +280,11 @@ class DesktopApi:
             self._window.destroy()
 
     def app_info(self) -> dict[str, str]:
-        return {"name": APP_NAME, "version": APP_VERSION}
+        return {
+            "name": APP_NAME,
+            "version": APP_VERSION,
+            "mode": "dev" if self._dev_mode else "production",
+        }
 
 
 def inject_desktop_js(window: Any) -> None:
@@ -289,31 +299,69 @@ def on_loaded(window: Any) -> None:
     inject_desktop_js(window)
 
 
-def main() -> None:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="movienight",
+        description="Movie Night Desktop — native Windows shell for Movie Night",
+    )
+    parser.add_argument(
+        "--dev",
+        action="store_true",
+        default=is_dev_mode_env(),
+        help="Run in development mode (`npm run dev` + localhost in PyWebView)",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=DEFAULT_DEV_PORT,
+        help=f"Port for the Vite dev server in --dev mode (default: {DEFAULT_DEV_PORT})",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_args(argv)
+    dev_mode = bool(args.dev) and not getattr(sys, "frozen", False)
+
     setup_logging()
     base = get_base_path()
     frontend_dir = get_frontend_dir(base)
     icon_path = get_icon_path(base, frontend_dir)
 
-    logging.info("%s v%s starting (base=%s)", APP_NAME, APP_VERSION, base)
+    logging.info(
+        "%s v%s starting (mode=%s, base=%s)",
+        APP_NAME,
+        APP_VERSION,
+        "dev" if dev_mode else "production",
+        base,
+    )
 
-    if not (frontend_dir / "index.html").is_file():
-        logging.error("Missing build output at %s", frontend_dir)
-        webview.create_window(APP_NAME, html=ERROR_HTML, width=640, height=420)
-        webview.start()
-        return
+    httpd: ThreadedHTTPServer | None = None
+    dev_process: subprocess.Popen[bytes] | None = None
 
-    port = get_free_port()
-    httpd = start_local_server(frontend_dir, port)
-    url = f"http://127.0.0.1:{port}/"
-    logging.info("Serving %s at %s", frontend_dir, url)
+    if dev_mode:
+        frontend_src = get_frontend_src_dir(base)
+        dev_process, url = start_vite_dev_server(frontend_src, port=args.port)
+        window_title = f"{APP_NAME} (Dev)"
+    else:
+        if not (frontend_dir / "index.html").is_file():
+            logging.error("Missing build output at %s", frontend_dir)
+            webview.create_window(APP_NAME, html=ERROR_HTML, width=640, height=420)
+            webview.start()
+            return
 
-    api = DesktopApi()
+        port = get_free_port()
+        httpd = start_local_server(frontend_dir, port)
+        url = f"http://127.0.0.1:{port}/"
+        logging.info("Serving %s at %s", frontend_dir, url)
+        window_title = APP_NAME
+
+    api = DesktopApi(dev_mode=dev_mode)
     storage = str(app_data_dir() / "webview")
     Path(storage).mkdir(parents=True, exist_ok=True)
 
     window = webview.create_window(
-        title=APP_NAME,
+        title=window_title,
         url=url,
         js_api=api,
         width=WINDOW_WIDTH,
@@ -336,7 +384,7 @@ def main() -> None:
 
     start_kwargs: dict[str, Any] = {
         "func": on_ready,
-        "debug": False,
+        "debug": dev_mode,
         "private_mode": False,
         "storage_path": storage,
     }
@@ -353,10 +401,12 @@ def main() -> None:
         logging.error("WebView failed:\n%s", traceback.format_exc())
         raise
     finally:
-        try:
-            httpd.shutdown()
-        except Exception:
-            pass
+        if httpd is not None:
+            try:
+                httpd.shutdown()
+            except Exception:
+                pass
+        stop_vite_dev_server(dev_process)
         logging.info("Movie Night Desktop closed")
 
 
