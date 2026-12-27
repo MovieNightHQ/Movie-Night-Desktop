@@ -22,10 +22,14 @@ def _find_npm() -> str:
     return npm
 
 
-def _is_port_open(host: str, port: int) -> bool:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.settimeout(0.25)
-        return sock.connect_ex((host, port)) == 0
+def _is_port_open(port: int) -> bool:
+    for host in ("localhost", "127.0.0.1", "::1"):
+        try:
+            with socket.create_connection((host, port), timeout=0.25):
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def start_vite_dev_server(
@@ -54,7 +58,7 @@ def start_vite_dev_server(
             raise RuntimeError(
                 f"Vite dev server exited early with code {process.returncode}."
             )
-        if _is_port_open("127.0.0.1", port):
+        if _is_port_open(port):
             url = f"http://localhost:{port}"
             logging.info("Vite dev server ready at %s", url)
             return process, url
