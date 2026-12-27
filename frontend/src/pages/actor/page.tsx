@@ -13,7 +13,7 @@ import MovieMiniCard from "@/components/cards/MovieMiniCard";
 import AppImage from "@/components/ui/AppImage";
 import BackButton from "@/components/ui/BackButton";
 import NotFoundMessage from "@/components/ui/NotFoundMessage";
-import { ActorDetailPageSkeleton } from "@/components/ui/Skeleton";
+import { ActorDetailPageSkeleton } from "@/components/Skeleton/Skeleton";
 import { profileUrl } from "@/constant/main";
 import type { MovieSummary } from "@/constant/types";
 import { useActorDetails } from "@/hooks/useActorDetails";

@@ -13,7 +13,7 @@ import { GenresShips, RatingStars, Ships } from "@/components/ships";
 import AppImage from "@/components/ui/AppImage";
 import BackButton from "@/components/ui/BackButton";
 import NotFoundMessage from "@/components/ui/NotFoundMessage";
-import { MovieDetailPageSkeleton } from "@/components/ui/Skeleton";
+import { MovieDetailPageSkeleton } from "@/components/Skeleton/Skeleton";
 import { backdropUrl, posterUrl } from "@/constant/main";
 import { useTvDetails } from "@/hooks/useTvDetails";
 import formatDate from "@/lib/formatDate";

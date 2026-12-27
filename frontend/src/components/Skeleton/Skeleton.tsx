@@ -1,4 +1,3 @@
-"use client";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
@@ -50,15 +49,18 @@ export function CastCardSkeleton() {
 
 export function SectionSkeleton() {
   return (
-    <section className="px-4 sm:px-6 lg:px-8 py-5 md:py-7 relative">
+    <section className="px-8 md:px-12 py-6 relative">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
           <div className="w-1 h-7 md:h-8 bg-red-700/20 rounded-full" />
           <Skeleton height={32} width={200} />
         </div>
-        <Skeleton height={16} width={64} />
+        <div className="flex items-center gap-2">
+          <Skeleton circle height={32} width={32} />
+          <Skeleton circle height={32} width={32} />
+        </div>
       </div>
-      <div className="flex gap-3 md:gap-4 overflow-x-hidden pb-8 pt-1">
+      <div className="flex gap-3.5 md:gap-4 overflow-x-hidden pb-6 pt-1">
         {[...Array(6)].map((_, i) => (
           <MovieCardSkeleton key={i} />
         ))}

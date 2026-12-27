@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import AppImage from "@/components/ui/AppImage";
 import BackButton from "@/components/ui/BackButton";
-import { StreamButtonSkeleton } from "@/components/ui/Skeleton";
+import { StreamButtonSkeleton } from "@/components/Skeleton/Skeleton";
 import type { StreamSource } from "@/constant/types";
 import { generateServerAvatar } from "@/lib/generateMovieAvatar";
 
