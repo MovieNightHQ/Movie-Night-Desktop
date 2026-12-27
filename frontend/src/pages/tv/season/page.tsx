@@ -1,12 +1,11 @@
+import { useState } from "react";
+import { FaClock, FaPlay, FaStar } from "react-icons/fa6";
 import { Link, useParams } from "react-router-dom";
-import { FaClock, FaPlay, FaStar } from "react-icons/fa";
 import CastRow from "@/components/layout/CastRow";
-import DetailsSection from "@/components/layout/DetailsSection";
-import LoadingModel from "@/components/modals/LoadingModel";
 import TrailerButtonModel from "@/components/modals/TrailerButtonModel";
-import { RatingStars, Ships } from "@/components/ships";
 import AppImage from "@/components/ui/AppImage";
 import BackButton from "@/components/ui/BackButton";
+import ImagePreviewModal from "@/components/ui/ImagePreviewModal";
 import NotFoundMessage from "@/components/ui/NotFoundMessage";
 import { backdropUrl, posterUrl } from "@/constant/main";
 import type { Episode } from "@/constant/types";
@@ -15,6 +14,8 @@ import formatDate from "@/lib/formatDate";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { decodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
+import { useAppConfigStore } from "@/store/useAppConfigStore";
+import { SeasonDetailPageSkeleton } from "./components/skeleton/SeasonDetailPageSkeleton";
 
 export default function SeasonPage() {
   const { id: encodedId = "", season: seasonNum = "" } = useParams<{
@@ -23,10 +24,14 @@ export default function SeasonPage() {
   }>();
   const id = decodeId(encodedId);
 
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const watchEnabled = useAppConfigStore(
+    (state) => state.config.features.watchPlayer,
+  );
   const { series, season, loading } = useTvSeasonDetails(id, seasonNum);
 
   if (loading) {
-    return <LoadingModel message="Loading season details..." />;
+    return <SeasonDetailPageSkeleton />;
   }
 
   if (!id || !seasonNum || !series || !season) {
@@ -52,7 +57,7 @@ export default function SeasonPage() {
 
   return (
     <div className="min-h-screen bg-black text-white pb-10">
-      <section className="relative min-h-[min(62vh,680px)]">
+      <section className="relative min-h-[500px] lg:min-h-[540px] flex flex-col justify-between overflow-hidden">
         <div className="absolute inset-0">
           {series.backdrop_path ? (
             <AppImage
@@ -63,84 +68,93 @@ export default function SeasonPage() {
               priority
             />
           ) : null}
-          <div className="absolute inset-0 bg-linear-to-r from-black via-black/80 to-black/25" />
-          <div className="absolute inset-0 bg-linear-to-t from-black via-black/20 to-black/50" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black via-black/75 to-transparent" />
         </div>
 
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8 pt-5 pb-10">
-          <div className="flex flex-wrap gap-2">
+        <div className="relative z-10 flex flex-1 flex-col justify-between px-8 md:px-12 pt-6 pb-10">
+          <div className="flex flex-wrap items-center gap-2 self-start">
             <BackButton label="Back" />
             <Link
               to={seriesHref}
-              className="inline-flex items-center px-4 py-2 rounded-xl bg-neutral-900/80 text-neutral-300 hover:text-white border border-neutral-800 hover:border-red-600/50 text-xs font-bold uppercase tracking-wider"
+              className="inline-flex items-center px-4 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-neutral-200 hover:text-white border border-white/15 backdrop-blur-md text-xs font-bold uppercase tracking-wider transition-colors"
             >
               {series.name}
             </Link>
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-center lg:items-end mt-6 lg:mt-10">
-            <div className="w-[180px] sm:w-[220px] lg:w-[240px] shrink-0">
-              <div className="relative aspect-2/3 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10">
-                <AppImage
-                  src={imageSrc}
-                  fallbackSrc={fallbackPoster}
-                  alt={season.name}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            </div>
+          <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-center lg:items-end mt-8">
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="group relative aspect-2/3 w-[180px] sm:w-[220px] lg:w-[240px] shrink-0 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/15 hover:ring-white/35 transition-all cursor-zoom-in"
+            >
+              <AppImage
+                src={imageSrc}
+                fallbackSrc={fallbackPoster}
+                alt={season.name}
+                fill
+                className="object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            </button>
 
-            <div className="flex-1 text-center lg:text-left max-w-3xl">
-              <p className="text-[11px] md:text-xs font-bold tracking-[0.22em] uppercase text-red-500 mb-3">
+            <div className="flex-1 flex flex-col gap-4 text-center lg:text-left max-w-3xl">
+              <p
+                className="text-[11px] md:text-xs font-bold tracking-[0.22em] uppercase"
+                style={{ color: "var(--accent-color)" }}
+              >
                 {series.name}
               </p>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl leading-[0.95] text-white mb-5">
+
+              <h1 className="text-4xl sm:text-5xl md:text-6xl leading-[0.95] text-white drop-shadow-lg">
                 {season.name}
               </h1>
 
-              <div className="flex flex-wrap gap-2 justify-center lg:justify-start mb-5">
-                <Ships ship={formatDate(season.air_date)} />
-                <Ships ship={`${season.episodes.length} episodes`} />
-                {season.vote_average > 0 ? (
-                  <Ships
-                    ship={
-                      <span className="flex items-center gap-2">
-                        <span>{season.vote_average.toFixed(1)}/10</span>
-                        <RatingStars rating={season.vote_average} />
-                      </span>
-                    }
-                  />
-                ) : null}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-sm font-medium text-neutral-200">
+                {season.vote_average > 0 && (
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <FaStar style={{ color: "var(--accent-color)" }} size={13} />
+                    {season.vote_average.toFixed(1)}
+                  </span>
+                )}
+                {season.vote_average > 0 && season.air_date && (
+                  <span className="text-neutral-500">•</span>
+                )}
+                {season.air_date && <span>{formatDate(season.air_date)}</span>}
+                <span className="text-neutral-500">•</span>
+                <span>{season.episodes.length} Episodes</span>
               </div>
 
-              <p className="text-neutral-300 leading-relaxed text-sm md:text-base line-clamp-5 mb-6 max-w-2xl mx-auto lg:mx-0">
+              <p className="text-neutral-300 leading-relaxed text-sm md:text-base line-clamp-4 max-w-2xl mx-auto lg:mx-0">
                 {season.overview ||
                   `${season.name} of ${series.name} includes ${season.episodes.length} episodes.`}
               </p>
 
-              <div className="flex flex-wrap gap-3 justify-center lg:justify-start">
-                {watchHref ? (
+              <div className="flex flex-wrap gap-3 justify-center lg:justify-start items-center pt-1">
+                {watchEnabled && watchHref ? (
                   <Link
                     to={watchHref}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-white text-black text-sm md:text-base font-bold rounded-lg hover:bg-neutral-200 transition-colors"
+                    className="inline-flex h-11 items-center gap-2 px-6 bg-white text-black text-sm font-bold rounded-xl hover:bg-neutral-200 transition-colors shadow-lg"
                   >
-                    <FaPlay size={16} />
+                    <FaPlay size={14} />
                     Watch season
                   </Link>
                 ) : null}
-                <TrailerButtonModel trailerKey={trailerKey} />
+                <TrailerButtonModel trailerKey={trailerKey} title={season.name} />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+      <section className="px-8 md:px-12 py-6">
         <div className="flex items-center gap-3 mb-5">
-          <span className="w-1 h-7 md:h-8 rounded-full bg-red-600 shadow-[0_0_12px_var(--accent-glow)] shrink-0" />
-          <h2 className="text-2xl md:text-3xl text-white tracking-wide">
-            Episodes
+          <span
+            className="w-1 h-7 md:h-8 rounded-full shadow-[0_0_12px_var(--accent-glow)] shrink-0"
+            style={{ backgroundColor: "var(--accent-color)" }}
+          />
+          <h2 className="text-2xl md:text-3xl lg:text-[2.1rem] text-white tracking-wide">
+            Episodes ({season.episodes.length})
           </h2>
         </div>
 
@@ -153,52 +167,67 @@ export default function SeasonPage() {
                 episode.episode_number,
               )}
               key={episode.id}
-              className="group bg-neutral-900/50 ring-1 ring-white/10 hover:ring-red-500/40 rounded-xl overflow-hidden hover:bg-neutral-900 transition-all flex flex-col md:flex-row"
+              className="group rounded-2xl border border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06] overflow-hidden transition-all flex flex-col md:flex-row"
             >
-              <div className="relative w-full md:w-64 lg:w-80 aspect-video shrink-0 bg-neutral-800">
+              <div className="relative w-full md:w-64 lg:w-76 aspect-video shrink-0 bg-neutral-900 overflow-hidden">
                 {episode.still_path ? (
                   <AppImage
                     src={`${posterUrl}${episode.still_path}`}
                     alt={episode.name}
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="object-cover brightness-[0.85] group-hover:brightness-105 group-hover:scale-105 transition-all duration-300"
                   />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center text-neutral-600">
-                    <FaPlay size={28} />
+                    <FaPlay size={24} />
                   </div>
                 )}
-                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                  <span className="w-11 h-11 rounded-full bg-red-600 text-white flex items-center justify-center">
+                <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                  <span
+                    className="w-11 h-11 rounded-full text-white flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-105"
+                    style={{
+                      backgroundColor: "var(--accent-color)",
+                      boxShadow: "0 4px 16px var(--accent-glow)",
+                    }}
+                  >
                     <FaPlay size={14} className="ml-0.5" />
                   </span>
                 </div>
-                <span className="absolute top-2 left-2 bg-black/75 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">
+                <span className="absolute top-2.5 left-2.5 bg-black/70 backdrop-blur-md border border-white/10 text-white text-[11px] font-semibold px-2 py-0.5 rounded-md">
                   EP {episode.episode_number}
                 </span>
               </div>
 
-              <div className="p-4 md:p-5 flex-1 flex flex-col justify-center">
-                <div className="flex justify-between items-start gap-3 mb-1">
-                  <h3 className="text-lg md:text-xl font-semibold group-hover:text-red-500 transition-colors">
+              <div className="p-4 md:p-5 flex-1 flex flex-col justify-center min-w-0">
+                <div className="flex justify-between items-start gap-3 mb-1.5">
+                  <p
+                    className="text-base md:text-lg font-semibold text-white truncate group-hover:text-neutral-200 transition-colors"
+                    style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+                  >
                     {episode.name}
-                  </h3>
+                  </p>
                   <div className="flex items-center gap-3 text-xs text-neutral-400 shrink-0">
                     {episode.runtime ? (
-                      <span className="flex items-center gap-1">
-                        <FaClock className="text-red-500/70" />
+                      <span className="inline-flex items-center gap-1">
+                        <FaClock
+                          size={11}
+                          style={{ color: "var(--accent-color)" }}
+                        />
                         {episode.runtime} min
                       </span>
                     ) : null}
                     {episode.vote_average > 0 ? (
-                      <span className="flex items-center gap-1 text-yellow-400">
-                        <FaStar size={11} />
+                      <span className="inline-flex items-center gap-1 font-semibold text-white">
+                        <FaStar
+                          size={11}
+                          style={{ color: "var(--accent-color)" }}
+                        />
                         {episode.vote_average.toFixed(1)}
                       </span>
                     ) : null}
                   </div>
                 </div>
-                <p className="text-neutral-400 line-clamp-2 text-sm">
+                <p className="text-neutral-400 line-clamp-2 text-sm leading-relaxed">
                   {episode.overview || "No overview available for this episode."}
                 </p>
                 {episode.air_date ? (
@@ -213,10 +242,14 @@ export default function SeasonPage() {
       </section>
 
       {season.credits?.cast?.length ? (
-        <DetailsSection title="Cast">
-          <CastRow cast={season.credits.cast} navig="tv" />
-        </DetailsSection>
+        <CastRow cast={season.credits.cast} navig="tv" />
       ) : null}
+
+      <ImagePreviewModal
+        src={previewOpen ? imageSrc : null}
+        alt={season.name}
+        onClose={() => setPreviewOpen(false)}
+      />
     </div>
   );
 }

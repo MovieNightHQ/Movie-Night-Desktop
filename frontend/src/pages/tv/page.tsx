@@ -1,7 +1,8 @@
-import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
+import { FaStar } from "react-icons/fa";
 import { FaPlay } from "react-icons/fa6";
+import { Link, useParams } from "react-router-dom";
 import CastRow from "@/components/layout/CastRow";
-import DetailsSection from "@/components/layout/DetailsSection";
 import SeasonRow from "@/components/layout/SeasonRow";
 import SectionRow from "@/components/layout/SectionRow";
 import TrailerRow from "@/components/layout/TrailerRow";
@@ -9,11 +10,12 @@ import BookMarkModel from "@/components/modals/BookMarkModel";
 import PlaylistModel from "@/components/modals/PlayListModel";
 import ReviewsModal from "@/components/modals/ReviewsModel";
 import TrailerButtonModel from "@/components/modals/TrailerButtonModel";
-import { GenresShips, RatingStars, Ships } from "@/components/ships";
+import { MovieDetailPageSkeleton } from "@/components/Skeleton/MovieDetailPageSkeleton";
 import AppImage from "@/components/ui/AppImage";
 import BackButton from "@/components/ui/BackButton";
+import ImagePreviewModal from "@/components/ui/ImagePreviewModal";
 import NotFoundMessage from "@/components/ui/NotFoundMessage";
-import { MovieDetailPageSkeleton } from "@/components/Skeleton/Skeleton";
+import ShareButton from "@/components/ui/ShareButton";
 import { backdropUrl, posterUrl } from "@/constant/main";
 import { useTvDetails } from "@/hooks/useTvDetails";
 import formatDate from "@/lib/formatDate";
@@ -21,11 +23,14 @@ import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { decodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
 import { toShelfMovies } from "@/lib/toShelfMovies";
+import { useAppConfigStore } from "@/store/useAppConfigStore";
 
 export default function TvPage() {
   const { id: encodedId = "" } = useParams<{ id: string }>();
   const id = decodeId(encodedId);
 
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const features = useAppConfigStore((state) => state.config.features);
   const { tv: data, loading } = useTvDetails(id);
 
   if (loading) {
@@ -54,7 +59,7 @@ export default function TvPage() {
 
   return (
     <div className="min-h-screen bg-black text-white pb-10">
-      <section className="relative min-h-[min(72vh,780px)]">
+      <section className="relative min-h-[540px] lg:min-h-[580px] flex flex-col justify-between overflow-hidden">
         <div className="absolute inset-0">
           {data.backdrop_path ? (
             <AppImage
@@ -65,45 +70,59 @@ export default function TvPage() {
               priority
             />
           ) : null}
-          <div className="absolute inset-0 bg-linear-to-t from-black via-transparent to-black/30" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black via-black/75 to-transparent" />
         </div>
 
-        <div className="relative z-10 px-4 sm:px-6 lg:px-8 pt-5 pb-10">
-          <BackButton label="Back" />
+        <div className="relative z-10 flex flex-1 flex-col justify-between px-8 md:px-12 pt-6 pb-10">
+          <div className="self-start">
+            <BackButton label="Back" />
+          </div>
 
-          <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-center lg:items-end mt-6 lg:mt-10">
-            <div className="w-[180px] sm:w-[220px] lg:w-[240px] shrink-0">
+          <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 items-center lg:items-end mt-8">
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="group relative aspect-2/3 w-[180px] sm:w-[220px] lg:w-[240px] shrink-0 overflow-hidden rounded-2xl shadow-2xl ring-1 ring-white/15 hover:ring-white/35 transition-all cursor-zoom-in"
+            >
               <AppImage
                 src={imageSrc}
                 fallbackSrc={fallbackPoster}
                 alt={data.name || "TV show poster"}
-                width={500}
-                height={750}
-                className="rounded-2xl shadow-2xl ring-1 ring-white/10 w-full h-auto"
+                fill
+                className="object-cover group-hover:scale-105 transition-transform duration-300"
               />
-            </div>
+            </button>
 
             <div className="flex-1 flex flex-col gap-5 text-center lg:text-left max-w-3xl">
-              <p className="text-[11px] md:text-xs font-bold tracking-[0.22em] uppercase text-red-500">
+              <p
+                className="text-[11px] md:text-xs font-bold tracking-[0.22em] uppercase"
+                style={{ color: "var(--accent-color)" }}
+              >
                 {data.tagline || "TV series"}
               </p>
 
-              <h1 className="text-4xl sm:text-5xl md:text-6xl xl:text-7xl leading-[0.95] text-white">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl xl:text-7xl leading-[0.95] text-white drop-shadow-lg">
                 {data.name || "Untitled show"}
               </h1>
 
-              <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
-                <Ships ship={formatDate(data.first_air_date)} />
-                <Ships ship={`${data.number_of_seasons} seasons`} />
-                <Ships ship={`${data.number_of_episodes} episodes`} />
-                <Ships
-                  ship={
-                    <span className="flex items-center gap-2">
-                      <span>{data.vote_average.toFixed(1)}/10</span>
-                      <RatingStars rating={data.vote_average} />
-                    </span>
-                  }
-                />
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-sm font-medium text-neutral-200">
+                {data.vote_average > 0 && (
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <FaStar style={{ color: "var(--accent-color)" }} size={13} />
+                    {data.vote_average.toFixed(1)}
+                  </span>
+                )}
+                {data.vote_average > 0 && data.first_air_date && (
+                  <span className="text-neutral-500">•</span>
+                )}
+                {data.first_air_date && (
+                  <span>{formatDate(data.first_air_date)}</span>
+                )}
+                <span className="text-neutral-500">•</span>
+                <span>{data.number_of_seasons} Seasons</span>
+                <span className="text-neutral-500">•</span>
+                <span>{data.number_of_episodes} Episodes</span>
               </div>
 
               {data.genres?.length ? (
@@ -112,45 +131,60 @@ export default function TvPage() {
                     <Link
                       key={item.id}
                       to={routes.category(item.id, { type: "tv" })}
+                      className="rounded-full border border-white/15 bg-white/8 px-3.5 py-1 text-xs font-medium text-neutral-200 backdrop-blur-md transition-colors hover:border-white/30 hover:bg-white/15 hover:text-white"
                     >
-                      <GenresShips ship={item.name} />
+                      {item.name}
                     </Link>
                   ))}
                 </div>
               ) : null}
 
-              <p className="max-w-2xl text-neutral-300 leading-relaxed text-sm md:text-base line-clamp-5 mx-auto lg:mx-0">
+              <p className="max-w-2xl text-neutral-300 leading-relaxed text-sm md:text-base line-clamp-4 mx-auto lg:mx-0">
                 {data.overview || "No description available."}
               </p>
 
-              <div className="flex flex-wrap gap-3 justify-center lg:justify-start items-center">
-                {watchHref ? (
+              <div className="flex flex-wrap gap-3 justify-center lg:justify-start items-center pt-1">
+                {features.watchPlayer && watchHref ? (
                   <Link
                     to={watchHref}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-white text-black text-sm md:text-base font-bold rounded-lg hover:bg-neutral-200 transition-colors"
+                    className="inline-flex h-11 items-center gap-2 px-6 bg-white text-black text-sm font-bold rounded-xl hover:bg-neutral-200 transition-colors shadow-lg"
                   >
-                    <FaPlay size={16} />
+                    <FaPlay size={14} />
                     Watch now
                   </Link>
                 ) : null}
+
                 <TrailerButtonModel trailerKey={trailerKey} />
-                <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-white/5 ring-1 ring-white/10">
+
+                <div className="flex h-11 items-center gap-1 px-1.5 rounded-xl bg-white/8 border border-white/15 backdrop-blur-md">
                   <ReviewsModal id={id} type="tv" />
-                  <BookMarkModel
-                    movieID={Number(id)}
-                    title={data.name}
-                    overview={data.overview || ""}
-                    backdrop={data.backdrop_path || undefined}
-                    poster={data.poster_path || ""}
+                  {features.bookmarks && (
+                    <BookMarkModel
+                      movieID={Number(id)}
+                      title={data.name}
+                      overview={data.overview || ""}
+                      backdrop={data.backdrop_path || undefined}
+                      poster={data.poster_path || ""}
+                      type="tv"
+                    />
+                  )}
+                  {features.playlists && (
+                    <PlaylistModel
+                      movieID={Number(id)}
+                      title={data.name}
+                      overview={data.overview || ""}
+                      backdrop={data.backdrop_path || ""}
+                      poster={data.poster_path || ""}
+                      type="tv"
+                    />
+                  )}
+                  <ShareButton
                     type="tv"
-                  />
-                  <PlaylistModel
-                    movieID={Number(id)}
-                    title={data.name}
-                    overview={data.overview || ""}
-                    backdrop={data.backdrop_path || ""}
-                    poster={data.poster_path || ""}
-                    type="tv"
+                    id={Number(id)}
+                    title={data.name || "TV Show"}
+                    image={imageSrc}
+                    variant="icon"
+                    className="!border-0 !bg-transparent hover:!bg-white/10"
                   />
                 </div>
               </div>
@@ -160,30 +194,24 @@ export default function TvPage() {
       </section>
 
       {data.seasons?.length ? (
-        <DetailsSection title="Seasons">
-          <SeasonRow
-            seasons={data.seasons}
-            seriesId={encodedId}
-            seriesName={data.name}
-          />
-        </DetailsSection>
+        <SeasonRow
+          seasons={data.seasons}
+          seriesId={encodedId}
+          seriesName={data.name}
+        />
       ) : null}
 
       {data.videos?.results?.length ? (
-        <DetailsSection title="Trailers & clips">
-          <TrailerRow videos={data.videos.results} />
-        </DetailsSection>
+        <TrailerRow videos={data.videos.results} />
       ) : null}
 
       {data.credits?.cast?.length ? (
-        <DetailsSection title="Cast">
-          <CastRow
-            limit={12}
-            cast={data.credits.cast}
-            movieId={id}
-            navig="tv"
-          />
-        </DetailsSection>
+        <CastRow
+          limit={16}
+          cast={data.credits.cast}
+          movieId={id}
+          navig="tv"
+        />
       ) : null}
 
       {data.recommendations?.results?.length ? (
@@ -199,6 +227,12 @@ export default function TvPage() {
           movies={toShelfMovies(data.similar.results, "tv")}
         />
       ) : null}
+
+      <ImagePreviewModal
+        src={previewOpen ? imageSrc : null}
+        alt={data.name || "TV show poster"}
+        onClose={() => setPreviewOpen(false)}
+      />
     </div>
   );
 }
