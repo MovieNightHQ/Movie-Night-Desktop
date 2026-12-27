@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+  --font-bebas: "Bebas Neue", sans-serif;
+  --font-roboto: "Roboto Slab", serif;
+  --accent-color: #dc2626;
+  --accent-hover: #b91c1c;
+  --accent-glow: rgba(220, 38, 38, 0.4);
+  --accent-border: rgba(220, 38, 38, 0.3);
+}
+
+[data-theme="blue"] {
+  --accent-color: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-glow: rgba(2, 132, 199, 0.4);
+  --accent-border: rgba(2, 132, 199, 0.3);
+}
+
+[data-theme="emerald"] {
+  --accent-color: #059669;
+  --accent-hover: #047857;
+  --accent-glow: rgba(5, 150, 105, 0.4);
+  --accent-border: rgba(5, 150, 105, 0.3);
+}
+
+[data-theme="amber"] {
+  --accent-color: #d97706;
+  --accent-hover: #b45309;
+  --accent-glow: rgba(217, 119, 6, 0.4);
+  --accent-border: rgba(217, 119, 6, 0.3);
+}
+
+[data-theme="purple"] {
+  --accent-color: #9333ea;
+  --accent-hover: #7e22ce;
+  --accent-glow: rgba(147, 51, 234, 0.4);
+  --accent-border: rgba(147, 51, 234, 0.3);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-bebas: var(--font-bebas);
+  --font-roboto: var(--font-roboto);
+
+  --color-red-50: var(--accent-color);
+  --color-red-100: var(--accent-color);
+  --color-red-200: var(--accent-color);
+  --color-red-300: var(--accent-color);
+  --color-red-400: var(--accent-color);
+  --color-red-500: var(--accent-color);
+  --color-red-600: var(--accent-color);
+  --color-red-700: var(--accent-hover);
+  --color-red-800: var(--accent-hover);
+  --color-red-900: var(--accent-hover);
+  --color-red-950: var(--accent-hover);
+
+  --color-rose-50: var(--accent-color);
+  --color-rose-100: var(--accent-color);
+  --color-rose-200: var(--accent-color);
+  --color-rose-300: var(--accent-color);
+  --color-rose-400: var(--accent-color);
+  --color-rose-500: var(--accent-color);
+  --color-rose-600: var(--accent-color);
+  --color-rose-700: var(--accent-hover);
+  --color-rose-800: var(--accent-hover);
+  --color-rose-900: var(--accent-hover);
+  --color-rose-950: var(--accent-hover);
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-roboto);
+  font-weight: 600;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+h1,
+h2,
+h4,
+h5,
+h6 {
+  font-family: var(--font-bebas);
+}
+
+.home-hero-swiper .swiper-pagination {
+  text-align: right !important;
+  padding-right: 1.25rem;
+  bottom: 18px !important;
+}
+
+@media (min-width: 1024px) {
+  .home-hero-swiper .swiper-pagination {
+    padding-right: 3rem;
+  }
+}
+
+/* Swiper Pagination Bullets */
+.swiper-pagination-bullet {
+  background: #fff !important;
+  opacity: 0.35 !important;
+}
+
+.swiper-pagination-bullet-active {
+  background: var(--accent-color) !important;
+  opacity: 1 !important;
+}
+
+/* Hide Scrollbar */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom Scrollbar for Movie Sections */
+.custom-scrollbar::-webkit-scrollbar {
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #1a1a1a;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--accent-color);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-hover);
+}
+
+/* Firefox scrollbar */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-color) #1a1a1a;
+}
+@media (max-width: 767px) {
+  .swiper-button-next,
+  .swiper-button-prev {
+    display: none !important;
+  }
+}
+
+/* Movie Night Modern Toast Theme */
+.Toastify__toast-container {
+  padding: 12px;
+  width: 360px;
+}
+
+.Toastify__toast {
+  background: rgba(12, 12, 14, 0.92) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--accent-border) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-radius: 16px !important;
+  padding: 14px 16px !important;
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.8), 0 0 20px var(--accent-glow) !important;
+  font-family: var(--font-roboto), sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
+.Toastify__toast--success {
+  border-left: 4px solid var(--accent-color) !important;
+}
+
+.Toastify__toast--error {
+  border-left: 4px solid #ef4444 !important;
+}
+
+.Toastify__toast--info {
+  border-left: 4px solid #3b82f6 !important;
+}
+
+.Toastify__progress-bar {
+  background: linear-gradient(90deg, var(--accent-color), var(--accent-hover)) !important;
+  height: 3px !important;
+}
+
+.Toastify__close-button {
+  color: #a1a1aa !important;
+  opacity: 0.8 !important;
+}
+
+.Toastify__close-button:hover {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Desktop Global Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color);
+}
+
+@keyframes splash-progress {
+  0% {
+    width: 0%;
+  }
+  50% {
+    width: 70%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.animate-splash-progress {
+  animation: splash-progress 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.custom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 12px;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.custom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #050505;
+  background: var(--accent-color);
+  box-shadow: 0 0 10px var(--accent-glow);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.custom-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+
+@keyframes spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.animate-spin-reverse {
+  animation: spin-reverse 2.5s linear infinite;
+}
