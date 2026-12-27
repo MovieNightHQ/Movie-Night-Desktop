@@ -1,11 +1,20 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
 
+ROOT = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
+ENTRY = os.path.join(ROOT, "src", "movienight", "main.py")
+FRONTEND_DIST = os.path.join(ROOT, "frontend", "dist")
+ICON_FILE = os.path.join(ROOT, "packaging", "assets", "icon.ico")
+
+datas = [(FRONTEND_DIST, "dist")]
+if os.path.isfile(ICON_FILE):
+    datas.append((ICON_FILE, "."))
 
 a = Analysis(
-    ['D:\\vscode\\Movie-night-Desktop\\compile_to_exe\\main.py'],
-    pathex=[],
+    [ENTRY],
+    pathex=[os.path.join(ROOT, "src")],
     binaries=[],
-    datas=[('out', 'out'), ('icon.ico', '.')],
+    datas=datas,
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -22,7 +31,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='MovieNight',
+    name="MovieNight",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -35,5 +44,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['D:\\vscode\\Movie-night-Desktop\\compile_to_exe\\icon.ico'],
+    icon=[ICON_FILE] if os.path.isfile(ICON_FILE) else None,
 )

@@ -18,9 +18,9 @@ AppUpdatesURL={#MyAppURL}
 DefaultDirName={autopf}\Movie Night Desktop
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
-OutputDir=dist\installer
+OutputDir=..\..\dist\installer
 OutputBaseFilename=MovieNight_Desktop_Setup_v{#MyAppVersion}
-SetupIconFile=icon.ico
+SetupIconFile=..\assets\icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -35,7 +35,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "dist\MovieNight.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\dist\MovieNight.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

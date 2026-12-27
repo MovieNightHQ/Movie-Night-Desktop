@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo ===================================================
 echo     MOVIE NIGHT DESKTOP - EXECUTABLE BUILDER
@@ -25,7 +25,7 @@ if "!CHOICE!"=="" set CHOICE=2
 if "!CHOICE!"=="1" (
   echo.
   echo Building PyInstaller Executable...
-  python build_exe.py --skip-next-build --onefile
+  python scripts\build_exe.py --skip-frontend-build --onefile
   if errorlevel 1 (
     echo.
     echo [ERROR] PyInstaller Build failed.
@@ -40,7 +40,7 @@ if "!CHOICE!"=="1" (
 ) else if "!CHOICE!"=="2" (
   echo.
   echo Building PyInstaller Executable + Inno Setup Installer...
-  python build_exe.py --skip-next-build --onefile --inno
+  python scripts\build_exe.py --skip-frontend-build --onefile --inno
   if errorlevel 1 (
     echo.
     echo [WARNING] Build finished with warnings or missing ISCC.exe.

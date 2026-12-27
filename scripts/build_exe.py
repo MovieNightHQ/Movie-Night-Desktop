@@ -1,13 +1,13 @@
 """
 Build Movie Night Desktop as a Windows .exe and optional Inno Setup installer.
 
-Usage (from this folder):
-    python build_exe.py
+Usage (from project root):
+    python scripts/build_exe.py
 
 Optional:
-    python build_exe.py --skip-next-build   # use existing compile_to_exe/out
-    python build_exe.py --onefile           # single-file exe (slower startup)
-    python build_exe.py --inno              # also compile Inno Setup installer
+    python scripts/build_exe.py --skip-frontend-build   # use existing frontend/dist
+    python scripts/build_exe.py --onefile               # single-file exe
+    python scripts/build_exe.py --inno                  # also compile Inno Setup installer
 """
 
 from __future__ import annotations
@@ -21,54 +21,50 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DIST = HERE / "dist"
-BUILD = HERE / "build"
+FRONTEND_DIR = ROOT / "frontend"
+FRONTEND_DIST = FRONTEND_DIR / "dist"
+DIST = ROOT / "dist"
+BUILD = ROOT / "build"
+SPEC_FILE = ROOT / "packaging" / "pyinstaller" / "MovieNight.spec"
+INNO_FILE = ROOT / "packaging" / "inno" / "setup_installer.iss"
+ICON_FILE = ROOT / "packaging" / "assets" / "icon.ico"
+ENTRY_FILE = ROOT / "src" / "movienight" / "main.py"
 
 
 def run(cmd: list[str], cwd: Path | None = None) -> None:
     print(f"\n> {' '.join(cmd)}")
-    subprocess.check_call(cmd, cwd=str(cwd or HERE))
+    subprocess.check_call(cmd, cwd=str(cwd or ROOT))
 
 
 def ensure_deps() -> None:
-    run([sys.executable, "-m", "pip", "install", "-r", str(HERE / "requirements.txt")])
+    run([sys.executable, "-m", "pip", "install", "-e", ".[build]"], cwd=ROOT)
 
 
-def copy_next_export(skip_next_build: bool) -> None:
-    src_out = ROOT / "out"
-    dest_out = HERE / "out"
-
-    if not skip_next_build:
-        package_json = ROOT / "package.json"
+def build_frontend(skip_frontend_build: bool) -> None:
+    if not skip_frontend_build:
+        package_json = FRONTEND_DIR / "package.json"
         if package_json.exists():
             npm = shutil.which("npm.cmd") or shutil.which("npm")
             if not npm:
                 raise SystemExit(
-                    "npm was not found. Install Node.js or pass --skip-next-build."
+                    "npm was not found. Install Node.js or pass --skip-frontend-build."
                 )
-            run([npm, "run", "build"], cwd=ROOT)
+            run([npm, "run", "build"], cwd=FRONTEND_DIR)
 
-    if src_out.is_dir() and (src_out / "index.html").is_file():
-        if dest_out.resolve() != src_out.resolve():
-            if dest_out.exists():
-                shutil.rmtree(dest_out)
-            print(f"\nCopying Next.js export: {src_out} -> {dest_out}")
-            shutil.copytree(src_out, dest_out)
-    elif not (dest_out / "index.html").is_file():
+    if not (FRONTEND_DIST / "index.html").is_file():
         raise SystemExit(
-            f"No Next.js export found.\nLooked for {src_out / 'index.html'} and {dest_out / 'index.html'}.\n"
-            "Run `npm run build` in the project root first."
+            f"No Vite build found at {FRONTEND_DIST / 'index.html'}.\n"
+            "Run `npm run build` inside `frontend/` first."
         )
 
 
 def ensure_icon() -> None:
-    icon = HERE / "icon.ico"
-    if icon.exists():
+    if ICON_FILE.exists():
         return
+    ICON_FILE.parent.mkdir(parents=True, exist_ok=True)
     png_candidates = [
-        HERE / "out" / "favicon.png",
-        ROOT / "public" / "favicon.png",
-        ROOT / "app" / "favicon.png",
+        FRONTEND_DIST / "favicon.png",
+        FRONTEND_DIR / "public" / "favicon.png",
     ]
     png = next((p for p in png_candidates if p.is_file()), None)
     if not png:
@@ -78,8 +74,8 @@ def ensure_icon() -> None:
         from PIL import Image
 
         img = Image.open(png).convert("RGBA")
-        img.save(icon, sizes=[(16, 16), (32, 32), (48, 48), (256, 256)])
-        print(f"Created {icon} from {png}")
+        img.save(ICON_FILE, sizes=[(16, 16), (32, 32), (48, 48), (256, 256)])
+        print(f"Created {ICON_FILE} from {png}")
     except Exception as exc:
         print(f"Could not convert favicon to icon.ico ({exc})")
 
@@ -91,8 +87,9 @@ def build_exe(onefile: bool) -> Path:
         shutil.rmtree(DIST)
 
     pyinstaller = [sys.executable, "-m", "PyInstaller"]
+    sep = ";" if sys.platform == "win32" else ":"
+
     if onefile:
-        icon = HERE / "icon.ico"
         cmd = pyinstaller + [
             "--noconfirm",
             "--clean",
@@ -100,26 +97,40 @@ def build_exe(onefile: bool) -> Path:
             "--windowed",
             "--name",
             "MovieNight",
+            "--distpath",
+            str(DIST),
+            "--workpath",
+            str(BUILD),
+            "--paths",
+            str(ROOT / "src"),
             "--add-data",
-            f"out{';' if sys.platform == 'win32' else ':'}out",
-            str(HERE / "main.py"),
+            f"{FRONTEND_DIST}{sep}dist",
+            str(ENTRY_FILE),
         ]
-        if icon.exists():
+        if ICON_FILE.exists():
             cmd.extend(
                 [
                     "--icon",
-                    str(icon),
+                    str(ICON_FILE),
                     "--add-data",
-                    f"icon.ico{';' if sys.platform == 'win32' else ':'}" + ".",
+                    f"{ICON_FILE}{sep}.",
                 ]
             )
-        run(cmd, cwd=HERE)
+        run(cmd, cwd=ROOT)
         exe = DIST / "MovieNight.exe"
     else:
         run(
             pyinstaller
-            + ["--noconfirm", "--clean", str(HERE / "MovieNight.spec")],
-            cwd=HERE,
+            + [
+                "--noconfirm",
+                "--clean",
+                "--distpath",
+                str(DIST),
+                "--workpath",
+                str(BUILD),
+                str(SPEC_FILE),
+            ],
+            cwd=ROOT,
         )
         exe = DIST / "MovieNight" / "MovieNight.exe"
 
@@ -150,9 +161,8 @@ def find_iscc() -> Path | None:
 
 
 def build_inno_installer() -> Path | None:
-    iss = HERE / "setup_installer.iss"
-    if not iss.is_file():
-        print(f"\nInno setup file {iss} not found.")
+    if not INNO_FILE.is_file():
+        print(f"\nInno setup file {INNO_FILE} not found.")
         return None
 
     iscc = find_iscc()
@@ -164,8 +174,8 @@ def build_inno_installer() -> Path | None:
         return None
 
     print(f"\nCompiling Inno Setup Installer using {iscc} ...")
-    run([str(iscc), str(iss)], cwd=HERE)
-    installer_out = HERE / "dist" / "installer" / "MovieNight_Desktop_Setup_v0.1.0.exe"
+    run([str(iscc), str(INNO_FILE)], cwd=ROOT)
+    installer_out = DIST / "installer" / "MovieNight_Desktop_Setup_v0.1.0.exe"
     if installer_out.is_file():
         print(f"\nInstaller generated successfully: {installer_out}")
         return installer_out
@@ -177,9 +187,10 @@ def main() -> None:
         description="Convert Movie Night Desktop to a Windows .exe"
     )
     parser.add_argument(
+        "--skip-frontend-build",
         "--skip-next-build",
         action="store_true",
-        help="Skip npm run build and use the existing out folder",
+        help="Skip npm run build and use the existing frontend/dist folder",
     )
     parser.add_argument(
         "--onefile",
@@ -194,7 +205,7 @@ def main() -> None:
     args = parser.parse_args()
 
     ensure_deps()
-    copy_next_export(skip_next_build=args.skip_next_build)
+    build_frontend(skip_frontend_build=args.skip_frontend_build)
     ensure_icon()
     exe = build_exe(onefile=args.onefile)
     print("\nExecutable Build Complete.")
