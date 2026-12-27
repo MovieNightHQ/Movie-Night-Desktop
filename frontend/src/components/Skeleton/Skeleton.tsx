@@ -165,28 +165,6 @@ export function ActorDetailPageSkeleton() {
   );
 }
 
-export function SearchPageSkeleton() {
-  return (
-    <main className="min-h-screen bg-black text-white pt-32 pb-20 px-4 md:px-10 lg:px-20">
-      <div className="container mx-auto">
-        <div className="mb-8 md:mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-8">
-          <div className="space-y-3">
-            <Skeleton height={48} width={320} />
-            <Skeleton height={16} width={200} />
-          </div>
-          <Skeleton height={44} width={180} borderRadius={12} />
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 gap-y-6 justify-items-center">
-          {[...Array(18)].map((_, i) => (
-            <MovieCardSkeleton key={i} />
-          ))}
-        </div>
-      </div>
-    </main>
-  );
-}
-
 export function DashboardSkeleton() {
   return (
     <div className="flex flex-col gap-5">
