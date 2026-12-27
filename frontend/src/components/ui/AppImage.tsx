@@ -1,4 +1,4 @@
-import { useState, type ImgHTMLAttributes } from "react";
+import { useEffect, useState, type ImgHTMLAttributes } from "react";
 
 export interface AppImageProps
   extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> {
@@ -24,6 +24,10 @@ export default function AppImage({
   ...rest
 }: AppImageProps) {
   const [imgSrc, setImgSrc] = useState(src);
+
+  useEffect(() => {
+    setImgSrc(src);
+  }, [src]);
 
   const handleError: ImgHTMLAttributes<HTMLImageElement>["onError"] = (e) => {
     if (fallbackSrc && imgSrc !== fallbackSrc) {
