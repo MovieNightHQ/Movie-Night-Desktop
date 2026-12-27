@@ -13,7 +13,7 @@ export function useActorDetails(id?: string | null) {
         path: `/person/${id}`,
         access: "public",
         query: {
-          append_to_response: "movie_credits,tv_credits,external_ids",
+          append_to_response: "movie_credits,tv_credits,external_ids,images",
         },
         supportsLanguage: true,
       }),

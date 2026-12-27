@@ -343,6 +343,14 @@ export interface ActorDetail {
   tv_credits?: {
     cast: MovieSummary[];
   };
+  images?: {
+    profiles: {
+      file_path: string;
+      aspect_ratio?: number;
+      width?: number;
+      height?: number;
+    }[];
+  };
 }
 
 export interface IPResponse {

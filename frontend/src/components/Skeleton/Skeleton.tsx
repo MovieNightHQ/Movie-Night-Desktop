@@ -123,48 +123,6 @@ export function MovieDetailPageSkeleton() {
   );
 }
 
-export function ActorDetailPageSkeleton() {
-  return (
-    <main className="min-h-screen bg-black text-white py-8 px-4 md:px-10 lg:px-20">
-      <div className="container mx-auto">
-        <div className="mb-6">
-          <Skeleton height={36} width={80} borderRadius={8} />
-        </div>
-        <div className="flex flex-col gap-12 mt-7">
-          <div className="w-full flex flex-col md:flex-row gap-10">
-            <div className="relative aspect-2/3 w-full max-w-80 rounded-2xl overflow-hidden ring-1 ring-white/10 shrink-0">
-              <Skeleton height="100%" />
-            </div>
-            <div className="bg-neutral-900/40 w-full rounded-2xl p-6 ring-1 ring-white/10 space-y-4">
-              <Skeleton height={48} width="60%" />
-              <Skeleton height={24} width={140} />
-              <div className="space-y-3 pt-2">
-                <Skeleton height={18} width="40%" />
-                <Skeleton height={18} width="35%" />
-                <Skeleton height={18} width="50%" />
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <Skeleton height={32} width={160} />
-            <Skeleton height={18} count={6} />
-          </div>
-
-          <div className="space-y-6 pt-6">
-            <Skeleton height={36} width={200} className="mx-auto" />
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-              {[...Array(12)].map((_, i) => (
-                <MovieMiniCardSkeleton key={i} />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-  );
-}
-
 export function DashboardSkeleton() {
   return (
     <div className="flex flex-col gap-5">
