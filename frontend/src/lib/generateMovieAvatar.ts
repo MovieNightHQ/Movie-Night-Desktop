@@ -1,3 +1,6 @@
+import { bottts } from "@dicebear/collection";
+import { createAvatar } from "@dicebear/core";
+
 const DARK_PALETTE = ["#0f172a", "#1e293b", "#020617", "#111827"];
 
 function hashSeed(seed: string): number {
@@ -36,6 +39,13 @@ export function generateUserAvatar(name: string) {
 }
 
 export function generateServerAvatar(title: string) {
-  const bg = DARK_PALETTE[hashSeed(title || "Server") % DARK_PALETTE.length];
-  return buildSvgDataUri(getInitials(title || "Server"), bg, false);
+  const avatar = createAvatar(bottts, {
+    seed: title,
+    backgroundColor: ["0f172a", "1e293b", "020617", "000000"],
+    radius: 20,
+    size: 512,
+    scale: 80,
+  });
+
+  return avatar.toDataUri();
 }

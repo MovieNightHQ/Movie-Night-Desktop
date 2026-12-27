@@ -178,6 +178,44 @@ DESKTOP_JS = r"""
   if (window.__movieNightDesktop) return;
   window.__movieNightDesktop = true;
 
+  var AD_HOST_PATTERNS = [
+    "doubleclick.net",
+    "googlesyndication.com",
+    "googleadservices.com",
+    "adservice.google",
+    "popads.net",
+    "popcash.net",
+    "propellerads.com",
+    "adsterra.com",
+    "exoclick.com",
+    "juicyads.com",
+    "trafficjunky.net",
+    "onclickalgo.com",
+    "acscdn.com",
+    "histats.com",
+    "outbrain.com",
+    "taboola.com"
+  ];
+
+  function isBlockedAdUrl(href) {
+    try {
+      var host = new URL(href, window.location.href).hostname.toLowerCase();
+      return AD_HOST_PATTERNS.some(function (pat) {
+        return host === pat || host.endsWith("." + pat);
+      });
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Block popup windows opened by embedded players or scripts
+  window.open = function (url) {
+    if (url && isBlockedAdUrl(url)) {
+      return null;
+    }
+    return null;
+  };
+
   document.addEventListener("click", function (event) {
     var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
     if (!link) return;
@@ -185,6 +223,11 @@ DESKTOP_JS = r"""
     if (!href || href.startsWith("#") || href.startsWith("/") || href.startsWith(".")) return;
     try {
       var url = new URL(href, window.location.href);
+      if (isBlockedAdUrl(url.href)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       if (url.origin !== window.location.origin && window.pywebview && window.pywebview.api) {
         event.preventDefault();
         window.pywebview.api.open_external(url.href);
@@ -222,6 +265,34 @@ DESKTOP_JS = r"""
 """
 
 
+AD_HOST_PATTERNS = (
+    "doubleclick.net",
+    "googlesyndication.com",
+    "googleadservices.com",
+    "adservice.google",
+    "popads.net",
+    "popcash.net",
+    "propellerads.com",
+    "adsterra.com",
+    "exoclick.com",
+    "juicyads.com",
+    "trafficjunky.net",
+    "onclickalgo.com",
+    "acscdn.com",
+    "histats.com",
+    "outbrain.com",
+    "taboola.com",
+)
+
+
+def is_ad_url(url: str) -> bool:
+    try:
+        host = (urllib.parse.urlparse(url).hostname or "").lower()
+        return any(host == pat or host.endswith(f".{pat}") for pat in AD_HOST_PATTERNS)
+    except Exception:
+        return False
+
+
 class DesktopApi:
     def __init__(self, dev_mode: bool = False) -> None:
         self._window: Any = None
@@ -235,6 +306,9 @@ class DesktopApi:
         if not isinstance(url, str):
             return
         if not url.startswith(("http://", "https://")):
+            return
+        if is_ad_url(url):
+            logging.info("Blocked external ad URL: %s", url)
             return
         logging.info("Opening external URL: %s", url)
         webbrowser.open(url)
@@ -287,6 +361,29 @@ class DesktopApi:
         }
 
 
+def attach_webview2_ad_shield(window: Any) -> None:
+    """Block popups/new windows at the Edge WebView2 layer, even inside iframes."""
+    if getattr(window, "_ad_shield_attached", False):
+        return
+    try:
+        native = getattr(window, "native", None)
+        webview_ctrl = getattr(native, "webview", None) if native else None
+        core = getattr(webview_ctrl, "CoreWebView2", None) if webview_ctrl else None
+        if core is None:
+            return
+
+        def _on_new_window_requested(sender: Any, args: Any) -> None:  # noqa: ARG001
+            uri = str(getattr(args, "Uri", "") or "")
+            logging.info("Blocked popup window: %s", uri)
+            args.Handled = True
+
+        core.NewWindowRequested += _on_new_window_requested
+        window._ad_shield_attached = True
+        logging.info("WebView2 NewWindowRequested popup blocker attached")
+    except Exception:
+        logging.debug("WebView2 native popup blocker unavailable", exc_info=True)
+
+
 def inject_desktop_js(window: Any) -> None:
     try:
         window.evaluate_js(DESKTOP_JS)
@@ -296,6 +393,7 @@ def inject_desktop_js(window: Any) -> None:
 
 def on_loaded(window: Any) -> None:
     logging.info("Window loaded: %s", window.get_current_url())
+    attach_webview2_ad_shield(window)
     inject_desktop_js(window)
 
 

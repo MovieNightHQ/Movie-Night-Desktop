@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import LoadingModel from "@/components/modals/LoadingModel";
+import { PlayerPageSkeleton } from "@/components/player/PlayerPageSkeleton";
 import StreamPlayerLayout from "@/components/player/StreamPlayerLayout";
 import NotFoundMessage from "@/components/ui/NotFoundMessage";
 import { useMovieDetails } from "@/hooks/useMovieDetails";
@@ -25,7 +25,7 @@ export default function MoviePlayerPage() {
   }, [sources, selectedUrl]);
 
   if (loading) {
-    return <LoadingModel message="Loading Player" />;
+    return <PlayerPageSkeleton />;
   }
 
   if (!id || !movie) {
@@ -41,7 +41,9 @@ export default function MoviePlayerPage() {
       embedUrl={embedUrl}
       sources={sources}
       streamsLoading={streamsLoading}
-      isSourceActive={(source) => Boolean(source.full_url && selectedUrl === source.full_url)}
+      isSourceActive={(source) =>
+        Boolean(source.full_url && selectedUrl === source.full_url)
+      }
       onSelectSource={(source) => {
         if (source.full_url) setSelectedUrl(source.full_url);
       }}

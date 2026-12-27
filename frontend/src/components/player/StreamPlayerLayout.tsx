@@ -1,9 +1,12 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FaBan, FaCheck, FaShieldHalved } from "react-icons/fa6";
+import { HiOutlineChevronDown } from "react-icons/hi2";
+import { StreamButtonSkeleton } from "@/components/player/StreamButtonSkeleton";
 import AppImage from "@/components/ui/AppImage";
 import BackButton from "@/components/ui/BackButton";
-import { StreamButtonSkeleton } from "@/components/Skeleton/Skeleton";
 import type { StreamSource } from "@/constant/types";
 import { generateServerAvatar } from "@/lib/generateMovieAvatar";
+import { useAppConfigStore } from "@/store/useAppConfigStore";
 
 interface StreamPlayerLayoutProps {
   title: string;
@@ -14,6 +17,7 @@ interface StreamPlayerLayoutProps {
   streamsLoading: boolean;
   isSourceActive: (source: StreamSource) => boolean;
   onSelectSource: (source: StreamSource) => void;
+  headerActions?: ReactNode;
   children?: ReactNode;
 }
 
@@ -26,84 +30,247 @@ export default function StreamPlayerLayout({
   streamsLoading,
   isSourceActive,
   onSelectSource,
+  headerActions,
   children,
 }: StreamPlayerLayoutProps) {
-  return (
-    <div className="bg-black min-h-screen px-4 sm:px-6 lg:px-8 py-5 pb-12">
-      <div className="w-full max-w-6xl mx-auto space-y-4">
-        <BackButton label={backLabel} />
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [isIframeLoading, setIsIframeLoading] = useState(Boolean(embedUrl));
+  const [adShield, setAdShield] = useState(true);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-        <div>
-          <p className="text-[11px] font-bold tracking-[0.22em] uppercase text-red-500 mb-1">
-            Now playing
-          </p>
-          <h1 className="text-2xl md:text-4xl text-white leading-tight">
-            {title}
-            {subtitle ? (
-              <span className="text-neutral-400"> {subtitle}</span>
-            ) : null}
-          </h1>
+  useEffect(() => {
+    if (embedUrl) {
+      setIsIframeLoading(true);
+    } else {
+      setIsIframeLoading(false);
+    }
+  }, [embedUrl]);
+
+  const watchEnabled = useAppConfigStore(
+    (state) => state.config.features.watchPlayer,
+  );
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  const activeIndex = sources.findIndex((s) => isSourceActive(s));
+  const activeSource = activeIndex >= 0 ? sources[activeIndex] : sources[0];
+  const activeName =
+    activeSource?.name ||
+    (activeIndex >= 0 ? `Server ${activeIndex + 1}` : "Select Server");
+
+  return (
+    <div className="bg-black min-h-screen px-8 md:px-12 py-6 pb-12">
+      <div className="w-full space-y-5">
+        <div className="self-start">
+          <BackButton label={backLabel} />
         </div>
 
-        <div className="relative w-full aspect-video bg-neutral-950 rounded-xl overflow-hidden ring-1 ring-white/10">
-          {embedUrl ? (
-            <iframe
-              src={embedUrl}
-              className="w-full h-full"
-              allowFullScreen
-              title={`Watch ${title}`}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <span
+              className="w-1 h-10 rounded-full shadow-[0_0_12px_var(--accent-glow)] shrink-0"
+              style={{ backgroundColor: "var(--accent-color)" }}
             />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-neutral-500">
-              <p>
-                {streamsLoading ? "Loading sources..." : "No stream available."}
+            <div className="min-w-0">
+              <p
+                className="text-[11px] font-bold tracking-[0.22em] uppercase"
+                style={{ color: "var(--accent-color)" }}
+              >
+                Now playing
               </p>
+              <h1 className="text-2xl md:text-4xl text-white leading-tight truncate mt-0.5">
+                {title}
+                {subtitle ? (
+                  <span className="text-neutral-400 ml-2">{subtitle}</span>
+                ) : null}
+              </h1>
+            </div>
+          </div>
+
+          {watchEnabled && (
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              {headerActions}
+
+              <button
+                type="button"
+                onClick={() => setAdShield((prev) => !prev)}
+                title={
+                  adShield
+                    ? "Popup & redirect blocker is ON (click to disable if a server won't play)"
+                    : "Popup & redirect blocker is OFF"
+                }
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  adShield
+                    ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/20"
+                    : "border-white/10 bg-white/5 text-neutral-400 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <FaShieldHalved size={13} />
+                <span>AdBlock {adShield ? "ON" : "OFF"}</span>
+              </button>
+
+              {/* Servers Dropdown Menu */}
+              {streamsLoading ? (
+                <StreamButtonSkeleton />
+              ) : sources.length > 0 ? (
+                <div ref={dropdownRef} className="relative z-30">
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen((prev) => !prev)}
+                    className="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/8 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:border-white/25 hover:bg-white/12 cursor-pointer"
+                  >
+                    <AppImage
+                      src={generateServerAvatar(activeName)}
+                      alt={activeName}
+                      width={22}
+                      height={22}
+                      className="rounded-md shrink-0"
+                    />
+                    <span className="max-w-[140px] truncate">{activeName}</span>
+                    <HiOutlineChevronDown
+                      size={13}
+                      className={`text-neutral-400 transition-transform duration-200 ${
+                        menuOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {menuOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl border border-white/15 bg-neutral-950/95 p-2 shadow-2xl backdrop-blur-2xl">
+                      <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-neutral-500">
+                        Streaming Servers ({sources.length})
+                      </p>
+                      <div className="max-h-72 overflow-y-auto space-y-1 custom-scrollbar">
+                        {sources.map((source, index) => {
+                          const name = source.name || `Server ${index + 1}`;
+                          const active = isSourceActive(source);
+                          return (
+                            <button
+                              type="button"
+                              key={source.id || `${name}-${index}`}
+                              onClick={() => {
+                                onSelectSource(source);
+                                setMenuOpen(false);
+                              }}
+                              className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                                active
+                                  ? "bg-white/12 text-white"
+                                  : "text-neutral-300 hover:bg-white/8 hover:text-white"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2.5 min-w-0">
+                                <AppImage
+                                  src={generateServerAvatar(name)}
+                                  alt={name}
+                                  width={24}
+                                  height={24}
+                                  className="rounded-md shrink-0"
+                                />
+                                <span className="truncate">{name}</span>
+                              </span>
+                              {active && (
+                                <FaCheck
+                                  size={11}
+                                  style={{ color: "var(--accent-color)" }}
+                                  className="shrink-0"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <span className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-neutral-500">
+                  No servers found
+                </span>
+              )}
             </div>
           )}
         </div>
 
-        <div>
-          <p className="text-neutral-400 text-sm mb-3">
-            Switch sources if playback fails.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {streamsLoading ? (
-              Array.from({ length: 4 }).map((_, i) => (
-                <StreamButtonSkeleton key={i} />
-              ))
-            ) : sources.length > 0 ? (
-              sources.map((source, index) => {
-                const name = source.name || `Stream ${index + 1}`;
-                const active = isSourceActive(source);
-                return (
-                  <button
-                    type="button"
-                    key={source.id || `${name}-${index}`}
-                    onClick={() => onSelectSource(source)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg font-medium text-sm transition-colors cursor-pointer ${
-                      active
-                        ? "bg-red-600 text-white"
-                        : "bg-neutral-800 text-neutral-300 hover:bg-neutral-700"
-                    }`}
-                  >
-                    <AppImage
-                      src={generateServerAvatar(name)}
-                      alt=""
-                      width={22}
-                      height={22}
-                      className="rounded-full"
-                    />
-                    {name}
-                  </button>
-                );
-              })
-            ) : (
-              <p className="text-neutral-500 text-sm">No sources found.</p>
-            )}
+        {!watchEnabled ? (
+          <div className="w-full aspect-video rounded-2xl border border-white/10 bg-neutral-950 flex flex-col items-center justify-center text-center p-6">
+            <div className="w-14 h-14 rounded-2xl border border-white/10 bg-white/5 flex items-center justify-center text-neutral-400 mb-3">
+              <FaBan size={22} />
+            </div>
+            <p className="text-base font-semibold text-white">
+              Player Currently Disabled
+            </p>
+            <p className="text-xs text-neutral-400 mt-1 max-w-md">
+              Streaming playback is temporarily turned off in remote
+              configuration.
+            </p>
           </div>
-        </div>
+        ) : (
+          <>
+            <div className="relative w-full aspect-video bg-neutral-950 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+              {embedUrl ? (
+                <>
+                  <iframe
+                    key={`${embedUrl}-${adShield ? "shield" : "open"}`}
+                    src={embedUrl}
+                    className="w-full h-full"
+                    allowFullScreen
+                    referrerPolicy="no-referrer"
+                    sandbox={
+                      adShield
+                        ? "allow-scripts allow-same-origin allow-forms allow-presentation allow-encrypted-media"
+                        : undefined
+                    }
+                    onLoad={() => setIsIframeLoading(false)}
+                    title={`Watch ${title}`}
+                  />
+                  {isIframeLoading && (
+                    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/75 backdrop-blur-sm">
+                      <span
+                        className="h-9 w-9 rounded-full border-2 border-t-transparent animate-spin"
+                        style={{
+                          borderColor: "var(--accent-color)",
+                          borderTopColor: "transparent",
+                        }}
+                      />
+                      <p className="text-xs font-semibold tracking-wider uppercase text-neutral-200">
+                        Connecting to {activeName}...
+                      </p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-neutral-400 text-sm">
+                  <p>
+                    {streamsLoading
+                      ? "Loading sources..."
+                      : "No stream available."}
+                  </p>
+                </div>
+              )}
+            </div>
 
-        {children}
+            {children}
+          </>
+        )}
       </div>
     </div>
   );
