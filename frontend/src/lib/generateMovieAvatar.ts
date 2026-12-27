@@ -12,7 +12,7 @@ function hashSeed(seed: string): number {
   return Math.abs(hash);
 }
 
-function getInitials(label: string): string {
+export function getInitials(label: string): string {
   const words = label.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return "MN";
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
