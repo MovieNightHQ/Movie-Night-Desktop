@@ -24,7 +24,7 @@ export default function DashboardMovieCard(movie: DashboardMovieCardProps) {
   return (
     <Link
       to={href}
-      className="group relative w-full h-36 md:h-40 rounded-xl overflow-hidden border border-neutral-800 hover:border-red-600/50 bg-neutral-900 transition-all duration-300 flex hover:shadow-[0_0_20px_rgba(220,38,38,0.15)] shadow-xl"
+      className="group relative w-full h-36 md:h-40 rounded-2xl overflow-hidden border border-white/10 hover:border-white/25 bg-neutral-900/80 transition-all duration-300 flex shadow-xl"
     >
       <div className="absolute inset-0 z-0">
         {movie.backdrop_path ? (
@@ -32,17 +32,20 @@ export default function DashboardMovieCard(movie: DashboardMovieCardProps) {
             src={backdropUrl + movie.backdrop_path}
             alt={movie.title || "Backdrop"}
             fill
-            className="object-cover opacity-100 blur-sm group-hover:opacity-30 group-hover:scale-105 transition-all duration-500"
+            className="object-cover opacity-30 group-hover:opacity-45 group-hover:scale-105 transition-all duration-500"
           />
         ) : (
           <div className="w-full h-full bg-neutral-900" />
         )}
-        <div className="absolute inset-0 bg-linear-to-r from-neutral-950 via-neutral-950/80 to-transparent z-10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-neutral-950 via-neutral-950/90 to-neutral-950/60 z-10" />
       </div>
 
-      <div className="relative z-20 flex flex-row items-center w-full h-full p-3 gap-4">
+      <div
+        className="relative z-20 flex flex-row items-center w-full h-full p-3.5 gap-4"
+        style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+      >
         {movie.poster_path ? (
-          <div className="relative h-full aspect-2/3 shrink-0 rounded-lg overflow-hidden border border-white/10 shadow-lg group-hover:border-red-600/30 transition-colors">
+          <div className="relative h-full aspect-2/3 shrink-0 rounded-xl overflow-hidden border border-white/10 shadow-lg transition-colors group-hover:border-white/25">
             <AppImage
               src={posterUrl + movie.poster_path}
               alt={movie.title || "Poster"}
@@ -51,7 +54,7 @@ export default function DashboardMovieCard(movie: DashboardMovieCardProps) {
             />
           </div>
         ) : (
-          <div className="relative h-full aspect-2/3 shrink-0 rounded-lg bg-neutral-800 border border-neutral-700 flex flex-col items-center justify-center text-center p-2">
+          <div className="relative h-full aspect-2/3 shrink-0 rounded-xl bg-neutral-800 border border-white/10 flex flex-col items-center justify-center text-center p-2">
             <span className="text-neutral-500 text-[10px] uppercase font-bold">
               No Image
             </span>
@@ -59,12 +62,15 @@ export default function DashboardMovieCard(movie: DashboardMovieCardProps) {
         )}
 
         <div className="flex flex-col flex-1 min-w-0 pr-2">
-          <div className="flex flex-row gap-2 mb-1">
-            <span className="self-start px-2 py-0.5 rounded-sm bg-red-600/20 text-red-500 text-[10px] font-black tracking-widest uppercase border border-red-600/20">
-              {isTv ? "TV SHOW" : "MOVIE"}
+          <div className="flex flex-row gap-2 mb-1.5">
+            <span
+              className="self-start px-2 py-0.5 rounded-md bg-white/[0.06] text-[10px] font-bold tracking-wider uppercase border border-white/10"
+              style={{ color: "var(--accent-color)" }}
+            >
+              {isTv ? "TV Show" : "Movie"}
             </span>
             <span
-              className="self-start px-2 py-0.5 rounded-sm text-[10px] font-black tracking-widest uppercase border"
+              className="self-start px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase border"
               style={{
                 backgroundColor: `${badge.color}20`,
                 color: badge.color,
@@ -75,14 +81,11 @@ export default function DashboardMovieCard(movie: DashboardMovieCardProps) {
             </span>
           </div>
 
-          <h3
-            className="text-lg md:text-xl font-bold text-white leading-tight mb-1 truncate group-hover:text-red-500 transition-colors"
-            style={{ fontFamily: "var(--font-bebas)" }}
-          >
+          <h3 className="text-base md:text-lg font-semibold text-white leading-tight mb-1 truncate group-hover:text-neutral-200 transition-colors">
             {movie.title}
           </h3>
 
-          <p className="text-neutral-400 text-xs line-clamp-2 md:line-clamp-3">
+          <p className="text-neutral-400 text-xs leading-relaxed line-clamp-2 md:line-clamp-3">
             {movie.overview || "No description available."}
           </p>
         </div>
