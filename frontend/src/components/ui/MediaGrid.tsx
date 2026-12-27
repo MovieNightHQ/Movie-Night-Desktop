@@ -6,7 +6,7 @@ interface MediaGridProps {
   items: Movie[];
   loading: boolean;
   skeletonCount?: number;
-  cardSize?: "small" | "medium" | "large";
+  cardSize?: "small" | "medium" | "large" | "full";
   forcedMediaType?: "movie" | "tv";
   columnsClassName?: string;
 }
@@ -15,9 +15,9 @@ export default function MediaGrid({
   items,
   loading,
   skeletonCount = 12,
-  cardSize = "medium",
+  cardSize = "full",
   forcedMediaType,
-  columnsClassName = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 gap-y-6 justify-items-center",
+  columnsClassName = "grid grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-5 w-full",
 }: MediaGridProps) {
   if (loading) {
     return (

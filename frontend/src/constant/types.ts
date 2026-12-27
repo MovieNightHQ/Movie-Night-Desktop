@@ -389,7 +389,7 @@ export interface MovieMiniCardProps {
 
 export interface MovieCardProps {
   movie: Movie;
-  size?: "small" | "medium" | "large";
+  size?: "small" | "medium" | "large" | "full";
   onRemove?: (movieId: number) => void;
   removing?: boolean;
 }

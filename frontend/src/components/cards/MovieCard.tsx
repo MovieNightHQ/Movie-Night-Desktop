@@ -11,6 +11,7 @@ const SIZE_CLASSES: Record<NonNullable<MovieCardProps["size"]>, string> = {
   small: "w-[132px] min-w-[132px]",
   medium: "w-[156px] min-w-[156px] md:w-[176px] md:min-w-[176px]",
   large: "w-[168px] min-w-[168px] md:w-[196px] md:min-w-[196px]",
+  full: "w-full",
 };
 
 function getMediaType(movie: Movie) {
