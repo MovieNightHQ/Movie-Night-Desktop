@@ -1,4 +1,4 @@
-import Banner from "@/components/layout/Banner";
+import Carousel from "@/pages/Home/components/Carousel";
 import Section from "@/components/layout/sections";
 import Loading from "@/components/modals/loading";
 import { useHomeSections } from "@/hooks/useHomeSections";
@@ -12,7 +12,7 @@ export default function Home() {
 
   return (
     <div className="overflow-x-hidden bg-black">
-      <Banner />
+      <Carousel />
       <div className="pt-4">
         {sections.map((section) => (
           <Section
