@@ -1,4 +1,4 @@
-"""Movie Night Desktop — native Windows shell for the Next.js static export."""
+"""Movie Night Desktop — native Windows shell for the React (Vite) frontend."""
 
 from __future__ import annotations
 
@@ -19,12 +19,19 @@ from typing import Any
 
 import webview
 
-APP_NAME = "Movie Night Desktop"
-APP_VERSION = "0.1.0"
-WINDOW_WIDTH = 1440
-WINDOW_HEIGHT = 900
-MIN_WIDTH = 1100
-MIN_HEIGHT = 680
+from movienight.config import (
+    APP_NAME,
+    APP_VERSION,
+    MIN_HEIGHT,
+    MIN_WIDTH,
+    WINDOW_HEIGHT,
+    WINDOW_WIDTH,
+    app_data_dir,
+    get_base_path,
+    get_executable_path,
+    get_frontend_dir,
+    get_icon_path,
+)
 
 for _ext, _mime in (
     (".js", "application/javascript"),
@@ -41,13 +48,6 @@ for _ext, _mime in (
     mimetypes.add_type(_mime, _ext)
 
 
-def app_data_dir() -> Path:
-    root = os.environ.get("APPDATA") or os.path.expanduser("~")
-    path = Path(root) / "MovieNightDesktop"
-    path.mkdir(parents=True, exist_ok=True)
-    return path
-
-
 def setup_logging() -> None:
     log_file = app_data_dir() / "movienight_desktop.log"
     logging.basicConfig(
@@ -57,18 +57,6 @@ def setup_logging() -> None:
         force=True,
     )
     logging.getLogger().addHandler(logging.StreamHandler(sys.stdout))
-
-
-def get_base_path() -> Path:
-    if getattr(sys, "frozen", False):
-        return Path(sys._MEIPASS)  # type: ignore[attr-defined]
-    return Path(__file__).resolve().parent
-
-
-def get_executable_path() -> Path:
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable)
-    return Path(__file__).resolve()
 
 
 def get_free_port() -> int:
@@ -85,7 +73,7 @@ def get_free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
         new_port = sock.getsockname()[1]
-        
+
     try:
         port_file.write_text(str(new_port))
     except Exception:
@@ -93,15 +81,15 @@ def get_free_port() -> int:
     return new_port
 
 
-class NextExportHandler(http.server.SimpleHTTPRequestHandler):
-    """Serve a Next.js `output: 'export'` tree with clean URL fallbacks."""
+class SpaStaticHandler(http.server.SimpleHTTPRequestHandler):
+    """Serve a built React/Vite SPA tree with clean URL fallbacks to index.html."""
 
     protocol_version = "HTTP/1.1"
 
-    def __init__(self, *args, directory: str, **kwargs):
+    def __init__(self, *args: Any, directory: str, **kwargs: Any) -> None:
         super().__init__(*args, directory=directory, **kwargs)
 
-    def log_message(self, format: str, *args) -> None:  # noqa: A003
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A003
         logging.debug("%s - %s", self.address_string(), format % args)
 
     def end_headers(self) -> None:
@@ -134,10 +122,6 @@ class NextExportHandler(http.server.SimpleHTTPRequestHandler):
         if html_file.is_file():
             return str(html_file)
 
-        nested = candidate / "index.html"
-        if nested.is_file():
-            return str(nested)
-
         if not Path(rel).suffix:
             return str(root / "index.html")
         return str(candidate)
@@ -149,7 +133,7 @@ class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 
 def start_local_server(directory: Path, port: int) -> ThreadedHTTPServer:
-    handler = lambda *args, **kwargs: NextExportHandler(  # noqa: E731
+    handler = lambda *args, **kwargs: SpaStaticHandler(  # noqa: E731
         *args, directory=str(directory), **kwargs
     )
     httpd = ThreadedHTTPServer(("127.0.0.1", port), handler)
@@ -178,7 +162,7 @@ ERROR_HTML = """<!DOCTYPE html>
 <body>
   <div class="wrap">
     <h1>Movie Night</h1>
-    <p>The app build is missing. Rebuild with <code>build_exe.py</code> so the Next.js <code>out</code> folder is bundled.</p>
+    <p>The frontend build is missing. Run <code>npm run build</code> inside <code>frontend/</code> or rebuild with <code>scripts/build_exe.py</code>.</p>
   </div>
 </body>
 </html>
@@ -308,24 +292,21 @@ def on_loaded(window: Any) -> None:
 def main() -> None:
     setup_logging()
     base = get_base_path()
-    out_dir = base / "out"
-    icon_path = base / "icon.ico"
-    if not icon_path.exists():
-        png = out_dir / "favicon.png"
-        icon_path = png if png.exists() else base / "favicon.png"
+    frontend_dir = get_frontend_dir(base)
+    icon_path = get_icon_path(base, frontend_dir)
 
     logging.info("%s v%s starting (base=%s)", APP_NAME, APP_VERSION, base)
 
-    if not (out_dir / "index.html").is_file():
-        logging.error("Missing build output at %s", out_dir)
+    if not (frontend_dir / "index.html").is_file():
+        logging.error("Missing build output at %s", frontend_dir)
         webview.create_window(APP_NAME, html=ERROR_HTML, width=640, height=420)
         webview.start()
         return
 
     port = get_free_port()
-    httpd = start_local_server(out_dir, port)
+    httpd = start_local_server(frontend_dir, port)
     url = f"http://127.0.0.1:{port}/"
-    logging.info("Serving %s at %s", out_dir, url)
+    logging.info("Serving %s at %s", frontend_dir, url)
 
     api = DesktopApi()
     storage = str(app_data_dir() / "webview")
@@ -347,13 +328,13 @@ def main() -> None:
     api.attach(window)
     window.events.loaded += lambda: on_loaded(window)
 
-    def on_ready():
+    def on_ready() -> None:
         try:
             window.maximize()
         except Exception:
             logging.exception("Maximize failed")
 
-    start_kwargs = {
+    start_kwargs: dict[str, Any] = {
         "func": on_ready,
         "debug": False,
         "private_mode": False,
