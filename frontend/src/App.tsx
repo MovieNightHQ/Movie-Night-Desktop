@@ -7,6 +7,7 @@ import { tmdbClient } from "@/lib/tmdbClient";
 import About from "@/pages/about/about";
 import LoginPage from "@/pages/account/login/page";
 import SignupPage from "@/pages/account/signup/page";
+import ForgotPasswordPage from "@/pages/account/forgot-password/page";
 import ActorPage from "@/pages/actor/page";
 import CategoryPage from "@/pages/category/page";
 import BookmarkPage from "@/pages/dashboard/bookmark/page";
@@ -53,6 +54,7 @@ const router = createBrowserRouter([
       { path: "/nightguide", element: <NightGuidePage /> },
       { path: "/account/login", element: <LoginPage /> },
       { path: "/account/signup", element: <SignupPage /> },
+      { path: "/account/forgot-password", element: <ForgotPasswordPage /> },
       {
         path: "/dashboard",
         element: <DashboardLayout />,

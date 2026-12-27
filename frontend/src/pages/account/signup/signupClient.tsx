@@ -1,15 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import { FaEnvelope, FaEye, FaEyeSlash, FaLock, FaUser } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
-import { signupUserStep1, verifySignupOtp } from "@/services/authService";
-import {
-  FaEye,
-  FaEyeSlash,
-  FaEnvelope,
-  FaLock,
-  FaUser,
-} from "react-icons/fa";
 import AuthScreen, {
   AuthAlert,
   AuthDivider,
@@ -19,25 +12,46 @@ import AuthScreen, {
   PasswordStrength,
   authSecondaryButtonClass,
 } from "@/components/ui/AuthScreen";
+import { routes } from "@/lib/routes";
+import { showToast } from "@/lib/toast";
+import {
+  signupDetailsSchema,
+  zodFormResolver,
+  type SignupDetailsFormValues,
+} from "@/lib/validations/auth";
+import AvatarPicker from "@/components/ui/AvatarPicker";
+import { signupUserStep1, verifySignupOtp } from "@/services/authService";
 
-export default function SignupPage() {
+export default function SignupClient() {
   const navigate = useNavigate();
-  const usernameRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<1 | 2>(1);
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [selectedAvatar, setSelectedAvatar] = useState<string>("");
+  const [pendingUser, setPendingUser] = useState<SignupDetailsFormValues | null>(
+    null,
+  );
   const [verificationCode, setVerificationCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState(false);
   const [resendIn, setResendIn] = useState(0);
 
-  useEffect(() => {
-    if (step === 1) usernameRef.current?.focus();
-  }, [step]);
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<SignupDetailsFormValues>({
+    resolver: zodFormResolver(signupDetailsSchema),
+    defaultValues: {
+      username: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  const passwordValue = watch("password");
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -45,264 +59,273 @@ export default function SignupPage() {
     return () => window.clearTimeout(id);
   }, [resendIn]);
 
-  const passwordsMatch =
-    confirmPassword.length === 0 || confirmPassword === password;
-
-  const sendSignup = async () => {
-    const data = await signupUserStep1(email, password, username);
+  const sendSignup = async (values: SignupDetailsFormValues) => {
+    const data = await signupUserStep1(
+      values.email,
+      values.password,
+      values.username,
+      selectedAvatar || undefined,
+    );
     if (data.error) {
       throw new Error(data.error || "Signup failed");
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (loading) return;
-    setError(null);
-
-    if (step === 1) {
-      if (password !== confirmPassword) {
-        setError("Passwords do not match.");
-        return;
-      }
-      if (password.length < 8) {
-        setError("Use at least 8 characters for your password.");
-        return;
-      }
-      setLoading(true);
-      try {
-        await sendSignup();
-        setStep(2);
-        setResendIn(45);
-        toast.success("Verification code sent");
-      } catch (err) {
-        console.error("Signup error:", err);
-        setError(err instanceof Error ? err.message : "Signup failed");
-      } finally {
-        setLoading(false);
-      }
-      return;
-    }
-
-    if (verificationCode.length !== 8) {
-      setError("Enter the 8-digit code from your email.");
-      return;
-    }
-
-    setLoading(true);
+  const onSubmitDetails = async (values: SignupDetailsFormValues) => {
+    setServerError(null);
     try {
-      const data = await verifySignupOtp(email, verificationCode);
+      await sendSignup(values);
+      setPendingUser(values);
+      setStep(2);
+      setResendIn(45);
+      showToast.success("Verification code sent to your email");
+    } catch (err) {
+      console.error("Signup error:", err);
+      setServerError(err instanceof Error ? err.message : "Signup failed");
+    }
+  };
+
+  const handleVerifySubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (verifying || !pendingUser) return;
+    setServerError(null);
+
+    if (!/^\d{8}$/.test(verificationCode)) {
+      setServerError("Enter the 8-digit verification code from your email.");
+      return;
+    }
+
+    setVerifying(true);
+    try {
+      const data = await verifySignupOtp(pendingUser.email, verificationCode);
       if (data.error) {
-        setError(data.error || "Verification failed");
+        setServerError(data.error || "Verification failed");
         return;
       }
-      toast.success("Account verified. You can sign in now.");
-      navigate("/account/login");
+      showToast.success("Account verified! You can sign in now.");
+      navigate(routes.login());
     } catch (err) {
       console.error("Verification error:", err);
-      setError("Verification failed. Please try again.");
+      setServerError("Verification failed. Please try again.");
     } finally {
-      setLoading(false);
+      setVerifying(false);
     }
   };
 
   const handleResend = async () => {
-    if (resendIn > 0 || loading) return;
-    setError(null);
-    setLoading(true);
+    if (resendIn > 0 || verifying || !pendingUser) return;
+    setServerError(null);
+    setVerifying(true);
     try {
-      await sendSignup();
+      await sendSignup(pendingUser);
       setResendIn(45);
-      toast.success("A new code is on the way");
+      showToast.success("A new verification code is on the way");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not resend code");
+      setServerError(
+        err instanceof Error ? err.message : "Could not resend code",
+      );
     } finally {
-      setLoading(false);
+      setVerifying(false);
     }
   };
 
   const handleGoogleSignup = () => {
-    toast.info("Google sign-up is coming to the desktop app soon.");
+    showToast.info("Google sign-up is coming to the desktop app soon.");
   };
 
   return (
     <AuthScreen
       mode="signup"
-      signupStep={step}
+      step={step}
+      stepLabels={["Details", "Verify"]}
       title={step === 1 ? "Create account" : "Verify email"}
       subtitle={
         step === 1
           ? "Save playlists and get NightGuide picks on this desktop."
-          : `We sent an 8-digit code to ${email}. Paste it or type it below.`
+          : `We sent an 8-digit code to ${pendingUser?.email ?? "your email"}. Paste or type it below.`
       }
       asideTitle="Start your watchlist here."
       asideBody="Create an account to keep bookmarks, playlists, and AI picks synced in the desktop app."
     >
-      <AuthAlert message={error} />
+      <AuthAlert message={serverError} />
 
-      <form onSubmit={handleSubmit} className="space-y-4 text-left">
-        {step === 1 ? (
-          <>
+      {step === 1 ? (
+        <form
+          onSubmit={handleSubmit(onSubmitDetails)}
+          noValidate
+          className="space-y-4 text-left"
+        >
+          <AuthField
+            label="Username"
+            type="text"
+            autoComplete="username"
+            autoFocus
+            placeholder="e.g. John Doe"
+            disabled={isSubmitting}
+            icon={<FaUser size={13} />}
+            error={errors.username?.message}
+            {...register("username", {
+              onChange: () => {
+                if (serverError) setServerError(null);
+              },
+            })}
+          />
+
+          <AuthField
+            label="Email Address"
+            type="email"
+            autoComplete="email"
+            placeholder="name@example.com"
+            disabled={isSubmitting}
+            icon={<FaEnvelope size={13} />}
+            error={errors.email?.message}
+            {...register("email", {
+              onChange: () => {
+                if (serverError) setServerError(null);
+              },
+            })}
+          />
+
+          <div>
             <AuthField
-              ref={usernameRef}
-              label="Username"
-              name="username"
-              type="text"
-              autoComplete="username"
-              placeholder="e.g. John Doe"
-              value={username}
-              onChange={(e) => {
-                setUsername(e.target.value);
-                if (error) setError(null);
-              }}
-              required
-              disabled={loading}
-              icon={<FaUser size={13} />}
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              disabled={isSubmitting}
+              icon={<FaLock size={13} />}
+              error={errors.password?.message}
+              trailing={
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 transition-colors hover:text-neutral-200 focus:outline-none cursor-pointer"
+                >
+                  {showPassword ? (
+                    <FaEyeSlash size={15} />
+                  ) : (
+                    <FaEye size={15} />
+                  )}
+                </button>
+              }
+              {...register("password", {
+                onChange: () => {
+                  if (serverError) setServerError(null);
+                },
+              })}
             />
-
-            <AuthField
-              label="Email Address"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error) setError(null);
-              }}
-              required
-              disabled={loading}
-              icon={<FaEnvelope size={13} />}
-            />
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <AuthField
-                  label="Password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (error) setError(null);
-                  }}
-                  required
-                  minLength={8}
-                  disabled={loading}
-                  icon={<FaLock size={13} />}
-                  trailing={
-                    <button
-                      type="button"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 transition-colors hover:text-neutral-300 focus:outline-none"
-                    >
-                      {showPassword ? <FaEyeSlash size={14} /> : <FaEye size={14} />}
-                    </button>
-                  }
-                />
-                <PasswordStrength password={password} />
-              </div>
-
-              <div>
-                <AuthField
-                  label="Confirm Password"
-                  name="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                  disabled={loading}
-                  error={
-                    confirmPassword.length > 0 && !passwordsMatch
-                      ? "Passwords do not match."
-                      : undefined
-                  }
-                  icon={<FaLock size={13} />}
-                  trailing={
-                    <button
-                      type="button"
-                      aria-label={
-                        showConfirmPassword ? "Hide password" : "Show password"
-                      }
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 transition-colors hover:text-neutral-300 focus:outline-none"
-                    >
-                      {showConfirmPassword ? (
-                        <FaEyeSlash size={14} />
-                      ) : (
-                        <FaEye size={14} />
-                      )}
-                    </button>
-                  }
-                />
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="space-y-4">
-            <div>
-              <p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-widest text-neutral-500">
-                8-Digit Verification Code
-              </p>
-              <OtpInput
-                value={verificationCode}
-                onChange={(next) => {
-                  setVerificationCode(next);
-                  if (error) setError(null);
-                }}
-                disabled={loading}
-              />
-              <p className="mt-2 text-center text-[11px] text-neutral-500">
-                {verificationCode.length}/8 · Check spam if it is not in your inbox.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setStep(1);
-                  setVerificationCode("");
-                  setError(null);
-                }}
-                className="text-xs font-semibold text-neutral-500 transition-colors hover:text-white"
-              >
-                Edit details
-              </button>
-              <span className="text-neutral-800">|</span>
-              <button
-                type="button"
-                onClick={handleResend}
-                disabled={resendIn > 0 || loading}
-                className="text-xs font-semibold text-red-500 transition-colors hover:text-red-400 disabled:cursor-not-allowed disabled:text-neutral-600"
-              >
-                {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
-              </button>
-            </div>
+            <PasswordStrength password={passwordValue} />
           </div>
-        )}
 
-        <div className="pt-1">
+          <AuthField
+            label="Confirm Password"
+            type={showConfirmPassword ? "text" : "password"}
+            autoComplete="new-password"
+            placeholder="Re-enter your password"
+            disabled={isSubmitting}
+            icon={<FaLock size={13} />}
+            error={errors.confirmPassword?.message}
+            trailing={
+              <button
+                type="button"
+                aria-label={
+                  showConfirmPassword ? "Hide password" : "Show password"
+                }
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 transition-colors hover:text-neutral-200 focus:outline-none cursor-pointer"
+              >
+                {showConfirmPassword ? (
+                  <FaEyeSlash size={15} />
+                ) : (
+                  <FaEye size={15} />
+                )}
+              </button>
+            }
+            {...register("confirmPassword", {
+              onChange: () => {
+                if (serverError) setServerError(null);
+              },
+            })}
+          />
+
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-neutral-400">
+                Choose Avatar (Optional)
+              </span>
+              {selectedAvatar && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedAvatar("")}
+                  className="text-[11px] text-neutral-400 hover:text-white cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            <AvatarPicker
+              compact
+              selectedUrl={selectedAvatar}
+              onSelect={setSelectedAvatar}
+            />
+          </div>
+
+          <div className="pt-1">
+            <AuthPrimaryButton loading={isSubmitting}>
+              {isSubmitting ? "Creating account..." : "Continue"}
+            </AuthPrimaryButton>
+          </div>
+        </form>
+      ) : (
+        <form onSubmit={handleVerifySubmit} className="space-y-4 text-left">
+          <div>
+            <label className="mb-2 block text-[11px] font-bold uppercase tracking-widest text-neutral-400">
+              8-digit verification code
+            </label>
+            <OtpInput
+              value={verificationCode}
+              onChange={(next) => {
+                setVerificationCode(next);
+                if (serverError) setServerError(null);
+              }}
+              disabled={verifying}
+            />
+          </div>
+
           <AuthPrimaryButton
-            loading={loading}
-            disabled={step === 2 && verificationCode.length !== 8}
+            loading={verifying}
+            disabled={verificationCode.length !== 8}
           >
-            {loading
-              ? step === 1
-                ? "Creating account..."
-                : "Verifying..."
-              : step === 1
-                ? "Continue"
-                : "Verify Code"}
+            {verifying ? "Verifying..." : "Verify & Create Account"}
           </AuthPrimaryButton>
-        </div>
-      </form>
+
+          <div className="flex items-center justify-between pt-1 text-xs">
+            <button
+              type="button"
+              onClick={() => {
+                setStep(1);
+                setVerificationCode("");
+                setServerError(null);
+              }}
+              className="text-neutral-400 hover:text-white transition-colors cursor-pointer"
+            >
+              Change email
+            </button>
+            <button
+              type="button"
+              disabled={resendIn > 0 || verifying}
+              onClick={handleResend}
+              className="font-semibold transition-opacity hover:opacity-80 disabled:text-neutral-500 cursor-pointer"
+              style={
+                resendIn > 0 ? undefined : { color: "var(--accent-color)" }
+              }
+            >
+              {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
+            </button>
+          </div>
+        </form>
+      )}
 
       {step === 1 && (
         <>
@@ -310,7 +333,7 @@ export default function SignupPage() {
           <button
             onClick={handleGoogleSignup}
             type="button"
-            disabled={loading}
+            disabled={isSubmitting}
             className={authSecondaryButtonClass}
           >
             <FcGoogle className="text-xl" />
