@@ -5,18 +5,20 @@ import {
   clearConversation,
   getQuickSuggestions,
 } from "@/services/nightGuideService";
-
-const INITIAL_MESSAGE: Message = {
-  role: "assistant",
-  content:
-    "👋 Hello! I'm **NightGuide AI**. What kind of movie or TV show are you in the mood for tonight?",
-  timestamp: new Date(),
-};
+import { useChatStore } from "@/store/useChatStore";
 
 export function useNightGuideChat() {
   const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
   const [loading, setLoading] = useState(false);
+
+  const messages = useChatStore((state) => state.messages);
+  const conversationHistory = useChatStore((state) => state.conversationHistory);
+  const aiMode = useChatStore((state) => state.aiMode);
+  const customApiKey = useChatStore((state) => state.customApiKey);
+  const personalPrompt = useChatStore((state) => state.personalPrompt);
+  const addMessage = useChatStore((state) => state.addMessage);
+  const setHistory = useChatStore((state) => state.setHistory);
+  const clearChat = useChatStore((state) => state.clearChat);
 
   const suggestions = getQuickSuggestions();
 
@@ -30,33 +32,35 @@ export function useNightGuideChat() {
       timestamp: new Date(),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    addMessage(userMessage);
     setMessage("");
     setLoading(true);
 
     try {
-      const aiResult = await askAI(textToSend);
+      const aiResult = await askAI(textToSend, conversationHistory, {
+        mode: aiMode,
+        customApiKey,
+        personalPrompt,
+      });
       const responseText =
         typeof aiResult === "string" ? aiResult : aiResult.text;
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: responseText,
-          timestamp: new Date(),
-        },
-      ]);
+      if (typeof aiResult !== "string" && Array.isArray(aiResult.newHistory)) {
+        setHistory(aiResult.newHistory);
+      }
+
+      addMessage({
+        role: "assistant",
+        content: responseText,
+        timestamp: new Date(),
+      });
     } catch (error) {
       console.error("Night Guide error:", error);
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: "Sorry, I encountered an error. Please try again.",
-          timestamp: new Date(),
-        },
-      ]);
+      addMessage({
+        role: "assistant",
+        content: "Sorry, I encountered an error. Please try again.",
+        timestamp: new Date(),
+      });
     } finally {
       setLoading(false);
     }
@@ -66,7 +70,7 @@ export function useNightGuideChat() {
 
   const resetChat = () => {
     clearConversation();
-    setMessages([{ ...INITIAL_MESSAGE, timestamp: new Date() }]);
+    clearChat();
   };
 
   return {
@@ -75,6 +79,9 @@ export function useNightGuideChat() {
     messages,
     loading,
     suggestions,
+    aiMode,
+    customApiKey,
+    personalPrompt,
     sendMessage,
     resetChat,
   };

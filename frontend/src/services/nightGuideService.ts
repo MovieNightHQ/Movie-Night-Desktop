@@ -1,12 +1,29 @@
+import { supabaseClient } from "@/lib/supabase";
+
 export interface ChatContent {
   role: "user" | "model";
   parts: { text: string }[];
 }
 
-const apiKey =
+export interface AskAIOptions {
+  mode?: "movienight" | "custom";
+  customApiKey?: string;
+  personalPrompt?: string;
+}
+
+const envApiKey =
   import.meta.env.VITE_GEMINI_API_KEY ||
   import.meta.env.NEXT_PUBLIC_GEMINI_API_KEY ||
   "";
+
+const EDGE_FUNCTION_NAME = "nightguide";
+const NIGHTGUIDE_EDGE_URL =
+  import.meta.env.VITE_NIGHTGUIDE_EDGE_URL ||
+  "https://cxqfugwoknkrzwcxjtmp.supabase.co/functions/v1/nightguide";
+const hasSupabaseEnv = Boolean(
+  (import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    (import.meta.env.VITE_SUPABASE_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_KEY),
+);
 
 const MODEL_PRIORITY = [
   "gemini-2.5-flash",
@@ -41,17 +58,130 @@ RULES:
 const MAX_HISTORY = 20;
 let conversationHistory: ChatContent[] = [];
 
-export async function askAI(prompt: string, history: ChatContent[] = []) {
+function buildEffectiveSystemPrompt(personalPrompt?: string): string {
+  const cleanPersonal = personalPrompt?.trim();
+  if (!cleanPersonal) return SYSTEM_PROMPT;
+  return `${SYSTEM_PROMPT}\nUSER PERSONAL PREFERENCES (ALWAYS RESPECT THESE):\n${cleanPersonal}\n`;
+}
+
+async function askViaEdgeFunction(
+  prompt: string,
+  historyToUse: ChatContent[],
+) {
+  try {
+    let data: { text?: string; error?: string } | null = null;
+
+    if (hasSupabaseEnv) {
+      const result = await supabaseClient.functions.invoke<{
+        text?: string;
+        error?: string;
+      }>(EDGE_FUNCTION_NAME, {
+        body: {
+          prompt,
+          history: historyToUse,
+        },
+      });
+
+      if (result.error) {
+        let serverErrorMsg = "";
+        const errCtx = (result.error as { context?: Response }).context;
+        if (errCtx && typeof errCtx.json === "function") {
+          try {
+            const errBody = (await errCtx.json()) as { error?: string };
+            if (errBody?.error) serverErrorMsg = errBody.error;
+          } catch {
+            // ignore non-JSON error context
+          }
+        }
+        console.error("[NightGuide Edge Error]:", result.error);
+        return {
+          text:
+            serverErrorMsg ||
+            "⚠️ MovieNight AI service is currently unavailable. You can switch to your own Gemini API key in NightGuide Settings.",
+          newHistory: historyToUse,
+        };
+      }
+
+      data = result.data;
+    } else {
+      const anonKey =
+        import.meta.env.VITE_SUPABASE_KEY ||
+        import.meta.env.NEXT_PUBLIC_SUPABASE_KEY ||
+        "";
+      const response = await fetch(NIGHTGUIDE_EDGE_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(anonKey
+            ? {
+                apikey: anonKey,
+                Authorization: `Bearer ${anonKey}`,
+              }
+            : {}),
+        },
+        body: JSON.stringify({
+          prompt,
+          history: historyToUse,
+        }),
+      });
+
+      data = (await response.json().catch(() => null)) as {
+        text?: string;
+        error?: string;
+      } | null;
+
+      if (!response.ok) {
+        return {
+          text:
+            data?.error ||
+            "⚠️ MovieNight AI service is currently unavailable. You can switch to your own Gemini API key in NightGuide Settings.",
+          newHistory: historyToUse,
+        };
+      }
+    }
+
+    if (data?.error || !data?.text) {
+      return {
+        text: data?.error || "⚠️ Sorry, MovieNight AI couldn't generate a response.",
+        newHistory: historyToUse,
+      };
+    }
+
+    let updatedHistory: ChatContent[] = [
+      ...historyToUse,
+      { role: "user", parts: [{ text: prompt }] },
+      { role: "model", parts: [{ text: data.text }] },
+    ];
+    if (updatedHistory.length > MAX_HISTORY) {
+      updatedHistory = updatedHistory.slice(-MAX_HISTORY);
+    }
+    conversationHistory = updatedHistory;
+
+    return { text: data.text, newHistory: updatedHistory };
+  } catch (err) {
+    console.error("[NightGuide Edge Exception]:", err);
+    return {
+      text: "⚠️ Connection error reaching MovieNight AI. Try again or use your own Gemini API key in Settings.",
+      newHistory: historyToUse,
+    };
+  }
+}
+
+async function askWithGeminiKey(
+  prompt: string,
+  historyToUse: ChatContent[],
+  apiKey: string,
+  personalPrompt?: string,
+) {
   if (!apiKey) {
     return {
-      text: "⚠️ Gemini API key is not configured. Add VITE_GEMINI_API_KEY to your .env file.",
-      newHistory: history,
+      text: "⚠️ No Gemini API key configured. Open NightGuide Settings (⚙️) to add your API key or switch to MovieNight AI.",
+      newHistory: historyToUse,
     };
   }
 
-  const historyToUse = history.length ? history : conversationHistory;
   const contents: ChatContent[] = [
-    { role: "user", parts: [{ text: SYSTEM_PROMPT }] },
+    { role: "user", parts: [{ text: buildEffectiveSystemPrompt(personalPrompt) }] },
     {
       role: "model",
       parts: [
@@ -85,7 +215,10 @@ export async function askAI(prompt: string, history: ChatContent[] = []) {
           response.status === 404;
 
         if (!isLastModel && isRetryable) continue;
-        return { text: handleStatusError(response.status), newHistory: history };
+        return {
+          text: handleStatusError(response.status),
+          newHistory: historyToUse,
+        };
       }
 
       const json = (await response.json()) as {
@@ -116,7 +249,7 @@ export async function askAI(prompt: string, history: ChatContent[] = []) {
       if (isLastModel) {
         return {
           text: "⚠️ Connection error. Please check your internet connection.",
-          newHistory: history,
+          newHistory: historyToUse,
         };
       }
     }
@@ -124,8 +257,24 @@ export async function askAI(prompt: string, history: ChatContent[] = []) {
 
   return {
     text: "⚠️ All models are currently unavailable. Please try again in a moment.",
-    newHistory: history,
+    newHistory: historyToUse,
   };
+}
+
+export async function askAI(
+  prompt: string,
+  history: ChatContent[] = [],
+  options: AskAIOptions = {},
+) {
+  const historyToUse = history.length ? history : conversationHistory;
+  const mode = options.mode ?? "movienight";
+
+  if (mode === "custom") {
+    const key = options.customApiKey?.trim() || envApiKey;
+    return askWithGeminiKey(prompt, historyToUse, key, options.personalPrompt);
+  }
+
+  return askViaEdgeFunction(prompt, historyToUse);
 }
 
 export function clearConversation() {
@@ -146,7 +295,7 @@ function handleStatusError(status: number): string {
   if (status === 429) {
     return "⚠️ All models are rate-limited right now. Please wait a moment and try again.";
   }
-  if (status === 401 || status === 403) {
+  if (status === 401 || status === 403 || status === 400) {
     return "⚠️ Authentication error. Please check your Gemini API key.";
   }
   return "⚠️ Something went wrong. Please try again.";
