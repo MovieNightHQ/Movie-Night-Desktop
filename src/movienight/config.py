@@ -9,6 +9,7 @@ from pathlib import Path
 APP_NAME = "Movie Night Desktop"
 APP_VERSION = "0.1.0"
 APP_DATA_FOLDER = "MovieNightDesktop"
+DEFAULT_DEV_PORT = 5173
 
 WINDOW_WIDTH = 1440
 WINDOW_HEIGHT = 900
@@ -50,6 +51,22 @@ def get_frontend_dir(base: Path | None = None) -> Path:
         if (candidate / "index.html").is_file():
             return candidate
     return candidates[0]
+
+
+def get_frontend_src_dir(base: Path | None = None) -> Path:
+    """Return the frontend source directory containing package.json."""
+    root = base or get_base_path()
+    return root / "frontend"
+
+
+def is_dev_mode_env() -> bool:
+    """Return True if MOVIENIGHT_DEV env var requests development mode."""
+    return os.environ.get("MOVIENIGHT_DEV", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
 
 def get_icon_path(base: Path | None = None, frontend_dir: Path | None = None) -> Path:
