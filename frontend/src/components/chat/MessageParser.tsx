@@ -69,10 +69,13 @@ export function MessageParser({ content, customCss = "" }: MessageParserProps) {
 
   return (
     <div className={`flex flex-col gap-4 w-full ${customCss}`.trim()}>
-      <div className="whitespace-pre-wrap leading-relaxed text-sm md:text-base">
+      <div
+        className="whitespace-pre-wrap leading-7 text-sm md:text-[15px] text-neutral-200"
+        style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+      >
         {boldParts.map((part, index) =>
           index % 2 === 1 ? (
-            <strong key={index} className="font-bold text-white">
+            <strong key={index} className="font-semibold text-white">
               {part}
             </strong>
           ) : (
