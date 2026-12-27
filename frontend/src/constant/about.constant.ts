@@ -50,19 +50,29 @@ export const stats = [
 
 export const techStack = [
   {
-    name: "Next.js 16",
-    desc: "React Framework & App Router",
+    name: "React 19 + Vite",
+    desc: "Fast SPA Bundle & Modern Hooks",
     category: "Frontend",
   },
   {
-    name: "React 19",
-    desc: "UI Library & Dynamic Components",
-    category: "Frontend",
+    name: "TypeScript",
+    desc: "End-to-End Type Safety",
+    category: "Language",
   },
   {
     name: "Tailwind CSS v4",
     desc: "Dynamic Accent Theme Engine",
     category: "Styling",
+  },
+  {
+    name: "TanStack Query",
+    desc: "Smart Caching & Background Sync",
+    category: "State & Data",
+  },
+  {
+    name: "Zustand",
+    desc: "Persisted Preferences & Chat Store",
+    category: "State & Data",
   },
   {
     name: "Python 3.10+",
@@ -75,24 +85,14 @@ export const techStack = [
     category: "Desktop Shell",
   },
   {
-    name: "PyInstaller",
-    desc: "Single-File .EXE Packaging",
-    category: "Distribution",
-  },
-  {
-    name: "Inno Setup 6",
-    desc: "Professional Windows Installer",
-    category: "Distribution",
-  },
-  {
     name: "TMDB API",
     desc: "Live Movie & TV Data Provider",
     category: "Data Source",
   },
-  { name: "Supabase", desc: "Cloud Sync & User Auth", category: "Backend" },
+  { name: "Supabase", desc: "Auth, Playlists & Edge AI", category: "Backend" },
   {
     name: "Google Gemini",
-    desc: "AI Engine Powering Night Guide",
+    desc: "AI Engine Powering NightGuide",
     category: "AI Assistant",
   },
 ];
@@ -115,11 +115,11 @@ export const faqs = [
   },
   {
     q: "How is Movie Night Desktop built?",
-    a: "It is built with Next.js 16 exported statically and hosted inside a high-performance Python PyWebView native container, bundled into a standalone Windows .exe.",
+    a: "It is built with React 19, TypeScript, and Vite, hosted inside a high-performance Python PyWebView native container, and packaged as a standalone Windows desktop app.",
   },
   {
-    q: "How does the Night Guide AI assistant work?",
-    a: "Night Guide uses Google's Gemini AI model to analyze your watch mood, genre preferences, or natural language prompts and deliver tailored recommendations.",
+    q: "How does the NightGuide AI assistant work?",
+    a: "NightGuide supports both our secure MovieNight AI Edge service and your own Google Gemini API key with an optional personal taste prompt.",
   },
   {
     q: "Where does the movie and TV data come from?",
