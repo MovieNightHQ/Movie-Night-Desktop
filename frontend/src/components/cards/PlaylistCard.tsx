@@ -5,6 +5,8 @@ import { FaGlobe, FaLink, FaLock, FaShareAlt } from "react-icons/fa";
 import { toast } from "react-toastify";
 import type { PlaylistData } from "@/constant/types";
 import { routes } from "@/lib/routes";
+import { buildShareUrl, formatShareText } from "@/services/configService";
+import { useAppConfigStore } from "@/store/useAppConfigStore";
 
 export default function PlaylistCard({
   id,
@@ -22,12 +24,12 @@ export default function PlaylistCard({
       toast.error("No share token available for this playlist.");
       return;
     }
-    const base = window.location.origin;
+    const { links, share } = useAppConfigStore.getState().config;
 
     const urls: Record<string, string | null> = {
-      public: `${base}${routes.playlist(id)}`,
+      public: buildShareUrl(links.website, routes.playlist(id)),
       unlisted: share_token
-        ? `${base}${routes.playlistShare(share_token)}`
+        ? buildShareUrl(links.website, routes.playlistShare(share_token))
         : null,
       private: "",
     };
@@ -39,10 +41,15 @@ export default function PlaylistCard({
       return;
     }
 
+    const shareText = formatShareText(share.playlist, {
+      title: name,
+      url: shareUrl,
+    });
+
     navigator.clipboard
-      .writeText(shareUrl)
+      .writeText(shareText)
       .then(() => {
-        toast.success("Share link copied to clipboard!");
+        toast.success("Share message copied to clipboard!");
       })
       .catch(() => {
         toast.error("Failed to copy link.");

@@ -15,6 +15,7 @@ import DesktopHeader from "./DesktopHeader";
 import DesktopTrayControls from "./DesktopTrayControls";
 import { useUserStore } from "@/store/useUserStore";
 import { usePreferencesStore } from "@/store/usePreferencesStore";
+import { useAppConfigStore } from "@/store/useAppConfigStore";
 
 function navClass(isActive: boolean, collapsed: boolean) {
   return `relative flex items-center rounded-xl text-xs font-medium transition-colors duration-150 group ${
@@ -50,18 +51,29 @@ export default function DesktopSidebar({
   const setSidebarCollapsed = usePreferencesStore(
     (state) => state.setSidebarCollapsed,
   );
+  const features = useAppConfigStore((state) => state.config.features);
 
   const accountHref = userName ? "/dashboard" : "/account/login";
   const accountActive =
     pathname.startsWith("/account") || pathname.startsWith("/dashboard");
 
   const mainNav = [
-    { label: "Home", href: "/", icon: LuClapperboard },
-    { label: "Explore", href: "/explore", icon: LuCompass },
-    { label: "Playlist", href: "/playlist", icon: LuListVideo },
-    { label: "NightGuide AI", href: "/nightguide", icon: LuSparkles },
-    { label: "About", href: "/about", icon: LuInfo },
-  ];
+    { label: "Home", href: "/", icon: LuClapperboard, enabled: true },
+    { label: "Explore", href: "/explore", icon: LuCompass, enabled: true },
+    {
+      label: "Playlist",
+      href: "/playlist",
+      icon: LuListVideo,
+      enabled: features.playlists,
+    },
+    {
+      label: "NightGuide AI",
+      href: "/nightguide",
+      icon: LuSparkles,
+      enabled: features.nightGuide,
+    },
+    { label: "About", href: "/about", icon: LuInfo, enabled: true },
+  ].filter((item) => item.enabled);
 
   return (
     <aside
@@ -195,26 +207,28 @@ export default function DesktopSidebar({
             onOpenShortcuts={() => onOpenShortcuts?.()}
           />
 
-          <Link
-            to={accountHref}
-            title={collapsed ? "Account" : undefined}
-            className={navClass(accountActive, collapsed)}
-          >
-            {accountActive && (
-              <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-red-600" />
-            )}
-            <LuUser
-              size={15}
-              strokeWidth={1.75}
-              className={
-                accountActive
-                  ? "text-red-500"
-                  : "text-neutral-500 group-hover:text-white"
-              }
-            />
-            {!collapsed && <span>Account</span>}
-            <NavTooltip label="Account" show={collapsed} />
-          </Link>
+          {features.auth && (
+            <Link
+              to={accountHref}
+              title={collapsed ? "Account" : undefined}
+              className={navClass(accountActive, collapsed)}
+            >
+              {accountActive && (
+                <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-red-600" />
+              )}
+              <LuUser
+                size={15}
+                strokeWidth={1.75}
+                className={
+                  accountActive
+                    ? "text-red-500"
+                    : "text-neutral-500 group-hover:text-white"
+                }
+              />
+              {!collapsed && <span>Account</span>}
+              <NavTooltip label="Account" show={collapsed} />
+            </Link>
+          )}
 
           <button
             type="button"

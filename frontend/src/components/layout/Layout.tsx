@@ -3,7 +3,9 @@ import { Outlet } from "react-router-dom";
 import { SkeletonTheme } from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import ToastProvider from "@/components/ui/ToastProvider";
+import AnnouncementBanner from "@/components/ui/AnnouncementBanner";
 import DesktopSidebar from "@/components/ui/DesktopSidebar";
+import ForceUpdateScreen from "@/components/ui/ForceUpdateScreen";
 import KeyboardShortcutsModal from "@/components/ui/KeyboardShortcutsModal";
 import MaintenanceScreen from "@/components/ui/MaintenanceScreen";
 import QuickSearchModal from "@/components/ui/QuickSearchModal";
@@ -11,12 +13,14 @@ import SplashScreen from "@/components/ui/SplashScreen";
 import { useAccentThemeSync } from "@/hooks/useAccentThemeSync";
 import { useMaintenanceStatus } from "@/hooks/useMaintenanceStatus";
 import { useGlobalHotkeys } from "@/hooks/useGlobalHotkeys";
+import { useAppConfigStore } from "@/store/useAppConfigStore";
 
 export default function Layout() {
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
-  const { maintenance, checkMaintenance } = useMaintenanceStatus();
+  const { maintenance, checkMaintenance, config } = useMaintenanceStatus();
+  const updateRequired = useAppConfigStore((state) => state.updateRequired);
   useAccentThemeSync();
   useGlobalHotkeys({
     onOpenQuickSearch: () => setQuickSearchOpen(true),
@@ -31,6 +35,11 @@ export default function Layout() {
           message={maintenance.message}
           onRetry={checkMaintenance}
         />
+      ) : updateRequired ? (
+        <ForceUpdateScreen
+          version={config.version}
+          onRetry={checkMaintenance}
+        />
       ) : (
         <SkeletonTheme baseColor="#1a1a1a" highlightColor="#333">
           <div className="h-screen w-full max-w-full overflow-hidden flex flex-col bg-black text-white">
@@ -40,6 +49,7 @@ export default function Layout() {
                 onOpenShortcuts={() => setShortcutsOpen(true)}
               />
               <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-black">
+                <AnnouncementBanner />
                 <Outlet />
               </main>
             </div>
