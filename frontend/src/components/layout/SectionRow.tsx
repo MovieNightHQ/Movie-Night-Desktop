@@ -1,5 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import MovieCard from "@/components/cards/MovieCard";
 import type { Movie } from "@/constant/types";
@@ -7,13 +12,20 @@ import type { Movie } from "@/constant/types";
 type Props = {
   title: string;
   movies: Movie[];
-  seeAllHref?: string | null;
 };
 
-export default function SectionRow({ title, movies, seeAllHref }: Props) {
+export default function SectionRow({ title, movies }: Props) {
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const dragState = useRef({
+    active: false,
+    moved: false,
+    startX: 0,
+    scrollLeft: 0,
+  });
+
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   const updateArrows = useCallback(() => {
     const el = scrollerRef.current;
@@ -44,64 +56,94 @@ export default function SectionRow({ title, movies, seeAllHref }: Props) {
     });
   };
 
+  const handleMouseDown = (e: MouseEvent<HTMLDivElement>) => {
+    const el = scrollerRef.current;
+    if (!el || e.button !== 0) return;
+    dragState.current = {
+      active: true,
+      moved: false,
+      startX: e.pageX,
+      scrollLeft: el.scrollLeft,
+    };
+    setIsDragging(true);
+  };
+
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const el = scrollerRef.current;
+    if (!el || !dragState.current.active) return;
+    const delta = e.pageX - dragState.current.startX;
+    if (Math.abs(delta) > 5) {
+      dragState.current.moved = true;
+    }
+    if (dragState.current.moved) {
+      el.scrollLeft = dragState.current.scrollLeft - delta;
+    }
+  };
+
+  const stopDragging = () => {
+    if (!dragState.current.active) return;
+    dragState.current.active = false;
+    setIsDragging(false);
+  };
+
+  const handleClickCapture = (e: MouseEvent<HTMLDivElement>) => {
+    if (dragState.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragState.current.moved = false;
+    }
+  };
+
   if (!movies.length) return null;
 
   return (
-    <section className="relative px-4 py-7 group/row">
-      <div className="flex items-end justify-between gap-4 mb-3 md:mb-4">
+    <section className="relative py-6 select-none">
+      <div className="flex items-center justify-between gap-4 px-8 md:px-12 mb-4">
         <div className="flex items-center gap-3 min-w-0">
           <span className="w-1 h-7 md:h-8 rounded-full bg-red-600 shadow-[0_0_12px_var(--accent-glow)] shrink-0" />
           <h2 className="text-2xl md:text-3xl lg:text-[2.1rem] text-white tracking-wide truncate">
             {title}
           </h2>
         </div>
-        {seeAllHref ? (
-          <Link
-            to={seeAllHref}
-            className="shrink-0 text-xs md:text-sm font-semibold text-neutral-400 hover:text-white transition-colors"
-          >
-            See all
-          </Link>
-        ) : null}
-      </div>
 
-      <div className="relative">
-        {canLeft ? (
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             aria-label={`Scroll ${title} left`}
+            disabled={!canLeft}
             onClick={() => scrollByPage(-1)}
-            className="absolute left-0 top-0 bottom-8 z-10 w-11 md:w-14 bg-gradient-to-r from-black via-black/80 to-transparent flex items-center justify-start pl-1 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 transition-opacity"
+            className="w-8 h-8 rounded-full border border-white/10 bg-white/5 text-white flex items-center justify-center transition-all hover:bg-white/15 hover:border-white/25 disabled:opacity-25 disabled:pointer-events-none"
           >
-            <span className="w-9 h-9 rounded-full bg-black/70 border border-white/15 text-white hover:bg-red-600 hover:border-red-500 flex items-center justify-center transition-colors">
-              <FaChevronLeft size={14} />
-            </span>
+            <FaChevronLeft size={12} />
           </button>
-        ) : null}
-
-        {canRight ? (
           <button
             type="button"
             aria-label={`Scroll ${title} right`}
+            disabled={!canRight}
             onClick={() => scrollByPage(1)}
-            className="absolute right-0 top-0 bottom-8 z-10 w-11 md:w-14 bg-gradient-to-l from-black via-black/80 to-transparent flex items-center justify-end pr-1 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 transition-opacity"
+            className="w-8 h-8 rounded-full border border-white/10 bg-white/5 text-white flex items-center justify-center transition-all hover:bg-white/15 hover:border-white/25 disabled:opacity-25 disabled:pointer-events-none"
           >
-            <span className="w-9 h-9 rounded-full bg-black/70 border border-white/15 text-white hover:bg-red-600 hover:border-red-500 flex items-center justify-center transition-colors">
-              <FaChevronRight size={14} />
-            </span>
+            <FaChevronRight size={12} />
           </button>
-        ) : null}
-
-        <div
-          ref={scrollerRef}
-          className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory py-1 px-4"
-        >
-          {movies.map((movie) => (
-            <div key={movie.id} className="snap-start">
-              <MovieCard movie={movie} size="large" />
-            </div>
-          ))}
         </div>
+      </div>
+
+      <div
+        ref={scrollerRef}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={stopDragging}
+        onMouseLeave={stopDragging}
+        onClickCapture={handleClickCapture}
+        className={`flex gap-3.5 md:gap-4 overflow-x-auto scrollbar-hide scroll-smooth py-1 px-8 md:px-12 ${
+          isDragging ? "cursor-grabbing scroll-auto" : "cursor-grab"
+        }`}
+      >
+        {movies.map((movie) => (
+          <div key={movie.id} className="shrink-0">
+            <MovieCard movie={movie} size="large" />
+          </div>
+        ))}
       </div>
     </section>
   );
