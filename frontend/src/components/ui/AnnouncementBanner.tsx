@@ -46,15 +46,19 @@ const TYPE_STYLES = {
 export default function AnnouncementBanner() {
   const config = useAppConfigStore((state) => state.config);
   const updateAvailable = useAppConfigStore((state) => state.updateAvailable);
+  const dismissedAnnouncementIds = useAppConfigStore(
+    (state) => state.dismissedAnnouncementIds,
+  );
   const dismissAnnouncement = useAppConfigStore(
     (state) => state.dismissAnnouncement,
   );
-  const isAnnouncementVisible = useAppConfigStore(
-    (state) => state.isAnnouncementVisible,
-  );
 
-  const showAnnouncement = isAnnouncementVisible();
   const { announcement, version } = config;
+  const showAnnouncement = Boolean(
+    announcement.enabled &&
+      announcement.id &&
+      !dismissedAnnouncementIds.includes(announcement.id),
+  );
   const style = TYPE_STYLES[announcement.type] ?? TYPE_STYLES.info;
   const Icon = style.Icon;
 
