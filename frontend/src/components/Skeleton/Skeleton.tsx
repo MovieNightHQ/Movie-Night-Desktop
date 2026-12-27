@@ -187,38 +187,7 @@ export function CategoryPageSkeleton() {
   );
 }
 
-export function ExplorePageSkeleton() {
-  return (
-    <div className="w-full min-h-full bg-black text-white p-4 sm:p-6 lg:p-8">
-      <div className="mb-8 border-b border-white/5 pb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div className="space-y-2">
-          <Skeleton height={40} width={240} />
-          <Skeleton height={16} width={300} />
-        </div>
-        <Skeleton height={40} width={200} borderRadius={12} />
-      </div>
 
-      <div className="flex flex-col lg:flex-row-reverse gap-8 items-start w-full">
-        <aside className="w-full lg:w-72 xl:w-80 shrink-0">
-          <div className="bg-neutral-900/40 border border-neutral-800 rounded-3xl p-6 space-y-6">
-            <Skeleton height={24} width={140} />
-            <Skeleton height={40} width="100%" borderRadius={12} />
-            <Skeleton height={120} width="100%" borderRadius={12} />
-            <Skeleton height={40} width="100%" borderRadius={12} />
-          </div>
-        </aside>
-
-        <main className="flex-1 w-full">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6 justify-items-center">
-            {[...Array(16)].map((_, i) => (
-              <MovieCardSkeleton key={i} />
-            ))}
-          </div>
-        </main>
-      </div>
-    </div>
-  );
-}
 
 export function SearchPageSkeleton() {
   return (
