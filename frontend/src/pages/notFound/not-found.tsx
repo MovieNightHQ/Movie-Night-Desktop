@@ -1,34 +1,74 @@
-import { FaHome, FaFilm } from "react-icons/fa";
+import { FaCompass, FaHome } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { routes } from "@/lib/routes";
+
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center text-center bg-black px-4">
-      <h1 className="text-7xl font-extrabold text-red-600 mb-4">404</h1>
+    <div className="relative flex min-h-full w-full items-center justify-center overflow-hidden bg-black px-6 py-16 text-center text-white">
+      <div
+        className="pointer-events-none absolute h-80 w-80 rounded-full blur-[150px] opacity-20"
+        style={{ backgroundColor: "var(--accent-color)" }}
+      />
 
-      <p className="text-xl md:text-2xl text-gray-300 mb-2">
-        Oops! Page not found
-      </p>
+      <div className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-white/12 bg-white/[0.03] p-8 sm:p-10 shadow-2xl backdrop-blur-2xl">
+        <div
+          className="absolute inset-x-0 top-0 h-1"
+          style={{
+            background:
+              "linear-gradient(90deg, var(--accent-color), transparent)",
+          }}
+        />
 
-      <p className="text-gray-500 mb-8 max-w-md">
-        The page you’re looking for doesn’t exist or has been moved.
-      </p>
-
-      <div className="flex gap-4">
-        <Link
-          to="/"
-          className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-lg transition"
+        <p
+          className="text-[11px] font-bold uppercase tracking-[0.24em] mb-2"
+          style={{
+            color: "var(--accent-color)",
+            fontFamily: "var(--font-roboto), sans-serif",
+          }}
         >
-          <FaHome />
-          Go Home
-        </Link>
+          Error 404
+        </p>
 
-        <Link
-          to="/category/popular"
-          className="flex items-center gap-2 bg-neutral-800 hover:bg-neutral-700 text-white px-5 py-3 rounded-lg transition"
+        <h1 className="text-6xl sm:text-7xl font-bold tracking-wider text-white leading-none mb-3">
+          404
+        </h1>
+
+        <h2 className="text-xl sm:text-2xl font-bold uppercase tracking-wide text-neutral-100 mb-2">
+          Page Not Found
+        </h2>
+
+        <p
+          className="text-xs sm:text-sm text-neutral-400 leading-relaxed mb-7"
+          style={{ fontFamily: "var(--font-roboto), sans-serif" }}
         >
-          <FaFilm />
-          Browse Movies
-        </Link>
+          The page or title you&apos;re looking for doesn&apos;t exist or may
+          have been moved.
+        </p>
+
+        <div
+          className="flex flex-wrap items-center justify-center gap-3"
+          style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+        >
+          <Link
+            to={routes.home()}
+            className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            style={{
+              backgroundColor: "var(--accent-color)",
+              boxShadow: "0 4px 16px var(--accent-glow)",
+            }}
+          >
+            <FaHome size={14} />
+            <span>Go Home</span>
+          </Link>
+
+          <Link
+            to={routes.explore()}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] hover:bg-white/10 px-5 py-2.5 text-xs sm:text-sm font-semibold text-neutral-200 hover:text-white transition-colors"
+          >
+            <FaCompass size={14} style={{ color: "var(--accent-color)" }} />
+            <span>Explore Catalog</span>
+          </Link>
+        </div>
       </div>
     </div>
   );

@@ -1,4 +1,6 @@
-import { FaXmark, FaKeyboard } from "react-icons/fa6";
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
+import { FaKeyboard, FaXmark } from "react-icons/fa6";
 
 type KeyboardShortcutsModalProps = {
   isOpen: boolean;
@@ -9,8 +11,12 @@ const SHORTCUTS = [
   { keys: ["Ctrl", "K"], description: "Open Quick Search Palette" },
   { keys: ["Shift", "H"], description: "Navigate to Home Page" },
   { keys: ["Shift", "E"], description: "Navigate to Explore Catalog" },
-  { keys: ["Shift", "P"], description: "Navigate to Playlists" },
+  { keys: ["Shift", "P"], description: "Navigate to Public Playlists" },
+  { keys: ["Shift", "N"], description: "Open NightGuide AI" },
   { keys: ["Shift", "A"], description: "Navigate to Account / Dashboard" },
+  { keys: ["Shift", "I"], description: "Navigate to About Page" },
+  { keys: ["Alt", "← / →"], description: "Navigate Back / Forward" },
+  { keys: ["F5"], description: "Refresh Application View" },
   { keys: ["?"], description: "Open Keyboard Shortcuts Guide" },
   { keys: ["Esc"], description: "Close Active Modal / Overlay" },
 ];
@@ -19,56 +25,78 @@ export default function KeyboardShortcutsModal({
   isOpen,
   onClose,
 }: KeyboardShortcutsModalProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[9995] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
       onClick={onClose}
+      className="fixed inset-0 z-[9995] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md animate-in fade-in duration-150"
+      style={{ fontFamily: "var(--font-roboto), sans-serif" }}
     >
       <div
-        className="w-full max-w-lg bg-neutral-950 border border-neutral-800 rounded-3xl p-6 shadow-2xl relative"
         onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-white/15 bg-neutral-950/95 shadow-2xl backdrop-blur-2xl"
       >
-        <button
-          onClick={onClose}
-          className="absolute right-5 top-5 text-neutral-400 hover:text-white transition-colors"
-          aria-label="Close shortcuts modal"
-        >
-          <FaXmark size={18} />
-        </button>
+        <div
+          className="pointer-events-none absolute -top-24 -left-24 h-48 w-48 rounded-full blur-3xl opacity-20"
+          style={{ backgroundColor: "var(--accent-color)" }}
+        />
 
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-2xl bg-red-600/20 border border-red-600/40 text-red-500 flex items-center justify-center">
-            <FaKeyboard size={18} />
-          </div>
-          <div>
-            <h3
-              className="text-2xl font-bold uppercase tracking-wider text-white leading-none"
-              style={{ fontFamily: "var(--font-bebas)" }}
+        {/* Header */}
+        <div className="relative z-10 flex items-center justify-between border-b border-white/10 bg-white/[0.02] px-6 py-4">
+          <div className="flex items-center gap-3">
+            <span
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5"
+              style={{ color: "var(--accent-color)" }}
             >
-              Desktop Keybindings
-            </h3>
-            <p className="text-xs text-neutral-400 font-semibold mt-1">
-              Boost your movie navigation speed
-            </p>
+              <FaKeyboard size={17} />
+            </span>
+            <div>
+              <h3 className="text-lg font-bold tracking-wide text-white leading-tight">
+                Desktop Keybindings
+              </h3>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Navigate Movie Night Desktop without touching your mouse
+              </p>
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close shortcuts modal"
+            className="rounded-full p-2 text-neutral-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+          >
+            <FaXmark size={15} />
+          </button>
         </div>
 
-        <div className="space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar pr-1">
-          {SHORTCUTS.map((sc, i) => (
+        {/* List */}
+        <div className="relative z-10 p-6 space-y-2 max-h-[60vh] overflow-y-auto custom-scrollbar">
+          {SHORTCUTS.map((sc) => (
             <div
-              key={i}
-              className="flex items-center justify-between p-3 rounded-2xl bg-neutral-900/60 border border-neutral-800/80"
+              key={sc.description}
+              className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-2.5 transition-colors hover:border-white/20"
             >
-              <span className="text-xs font-semibold text-neutral-300">
+              <span className="text-xs sm:text-[13px] font-medium text-neutral-200">
                 {sc.description}
               </span>
-              <div className="flex gap-1.5">
+              <div className="flex items-center gap-1.5 shrink-0">
                 {sc.keys.map((k) => (
                   <kbd
                     key={k}
-                    className="px-2.5 py-1 bg-neutral-800 border border-neutral-700/80 rounded-lg text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm"
+                    className="rounded-lg border border-white/15 bg-black/60 px-2.5 py-1 text-[11px] font-mono font-bold text-white"
                   >
                     {k}
                   </kbd>
@@ -78,15 +106,22 @@ export default function KeyboardShortcutsModal({
           ))}
         </div>
 
-        <div className="mt-6 pt-4 border-t border-neutral-800/80 flex justify-end">
+        {/* Footer */}
+        <div className="relative z-10 flex justify-end border-t border-white/10 bg-black/30 px-6 py-4">
           <button
+            type="button"
             onClick={onClose}
-            className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all shadow-md shadow-red-950/50"
+            className="rounded-xl px-5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 cursor-pointer"
+            style={{
+              backgroundColor: "var(--accent-color)",
+              boxShadow: "0 4px 14px var(--accent-glow)",
+            }}
           >
             Got it
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

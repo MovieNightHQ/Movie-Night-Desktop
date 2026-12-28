@@ -32,7 +32,7 @@ export const features = [
   {
     icon: FaKeyboard,
     title: "Global Desktop Hotkeys",
-    desc: "Navigate seamlessly with shortcuts like Shift+H (Home), Shift+E (Explore), Shift+P (Playlists), and Shift+A (About).",
+    desc: "Navigate seamlessly with shortcuts like Shift+H (Home), Shift+E (Explore), Shift+P (Playlists), Shift+N (NightGuide), and Shift+A (Account).",
   },
   {
     icon: FaUsers,
@@ -101,10 +101,11 @@ export const shortcuts = [
   { keys: ["Ctrl", "K"], action: "Open Quick Search Modal" },
   { keys: ["Shift", "H"], action: "Navigate to Home Page" },
   { keys: ["Shift", "E"], action: "Navigate to Explore Catalog" },
-  { keys: ["Shift", "P"], action: "Navigate to Playlists & Bookmarks" },
-  { keys: ["Shift", "A"], action: "Navigate to About Page" },
+  { keys: ["Shift", "P"], action: "Navigate to Public Playlists" },
+  { keys: ["Shift", "N"], action: "Open NightGuide AI" },
+  { keys: ["Shift", "A"], action: "Navigate to Account / Dashboard" },
+  { keys: ["Shift", "I"], action: "Navigate to About Page" },
   { keys: ["?"], action: "Toggle Keyboard Shortcuts Guide" },
-  { keys: ["F11"], action: "Toggle Native Fullscreen Mode" },
   { keys: ["F5"], action: "Refresh Application View" },
 ];
 

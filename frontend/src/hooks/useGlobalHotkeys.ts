@@ -10,7 +10,9 @@ const HOTKEY_ROUTES: Record<string, string> = {
   H: "/",
   E: "/explore",
   P: "/playlist",
+  N: "/nightguide",
   A: "/dashboard",
+  I: "/about",
 };
 
 export function useGlobalHotkeys({
@@ -43,7 +45,7 @@ export function useGlobalHotkeys({
         return;
       }
 
-      if (e.shiftKey) {
+      if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const route = HOTKEY_ROUTES[e.key.toUpperCase()];
         if (route) {
           e.preventDefault();
