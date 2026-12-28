@@ -1,10 +1,16 @@
 import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { CgPlayList } from "react-icons/cg";
-import { FaGlobe, FaLink, FaLock, FaShareAlt } from "react-icons/fa";
-import { toast } from "react-toastify";
+import {
+  FaArrowRight,
+  FaGlobe,
+  FaLink,
+  FaLock,
+  FaShareAlt,
+} from "react-icons/fa";
 import type { PlaylistData } from "@/constant/types";
 import { routes } from "@/lib/routes";
+import { showToast } from "@/lib/toast";
 import { buildShareUrl, formatShareText } from "@/services/configService";
 import { useAppConfigStore } from "@/store/useAppConfigStore";
 
@@ -12,16 +18,18 @@ export default function PlaylistCard({
   id,
   name,
   description,
-  visibility,
+  visibility = "public",
   share_token,
   created_at,
 }: PlaylistData) {
+  const effectiveVisibility = visibility || "public";
+
   const handleCopyLink = (e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
-    if (!id || !share_token) {
-      toast.error("No share token available for this playlist.");
+    if (!id && !share_token) {
+      showToast.error("No share token available for this playlist.");
       return;
     }
     const { links, share } = useAppConfigStore.getState().config;
@@ -34,10 +42,10 @@ export default function PlaylistCard({
       private: "",
     };
 
-    const shareUrl = urls[visibility];
+    const shareUrl = urls[effectiveVisibility];
 
     if (!shareUrl) {
-      toast.error("This playlist cannot be shared.");
+      showToast.error("This playlist cannot be shared.");
       return;
     }
 
@@ -49,36 +57,36 @@ export default function PlaylistCard({
     navigator.clipboard
       .writeText(shareText)
       .then(() => {
-        toast.success("Share message copied to clipboard!");
+        showToast.success("Share message copied to clipboard!");
       })
       .catch(() => {
-        toast.error("Failed to copy link.");
+        showToast.error("Failed to copy link.");
       });
   };
 
   const getVisibilityIcon = () => {
-    switch (visibility) {
+    switch (effectiveVisibility) {
       case "public":
-        return <FaGlobe className="text-emerald-500 text-[10px]" />;
+        return <FaGlobe className="text-emerald-400 text-[10px]" />;
       case "private":
-        return <FaLock className="text-red-500 text-[10px]" />;
+        return <FaLock className="text-neutral-300 text-[10px]" />;
       case "unlisted":
-        return <FaLink className="text-amber-500 text-[10px]" />;
+        return <FaLink className="text-amber-400 text-[10px]" />;
       default:
         return null;
     }
   };
 
   const getVisibilityBadgeClass = () => {
-    switch (visibility) {
+    switch (effectiveVisibility) {
       case "public":
-        return "bg-emerald-950/40 text-emerald-400 border-emerald-500/20";
+        return "bg-emerald-500/10 text-emerald-400 border-emerald-500/25";
       case "private":
-        return "bg-red-950/40 text-red-400 border-red-500/20";
+        return "bg-white/[0.06] text-neutral-300 border-white/15";
       case "unlisted":
-        return "bg-amber-950/40 text-amber-400 border-amber-500/20";
+        return "bg-amber-500/10 text-amber-400 border-amber-500/25";
       default:
-        return "bg-neutral-800 text-neutral-400 border-neutral-700/20";
+        return "bg-white/[0.06] text-neutral-400 border-white/10";
     }
   };
 
@@ -95,74 +103,81 @@ export default function PlaylistCard({
   return (
     <Link
       to={href}
-      className="group relative w-full h-36 md:h-40 rounded-xl overflow-hidden border border-neutral-800 hover:border-red-600/50 bg-neutral-900/40 backdrop-blur-md transition-all duration-300 flex hover:shadow-[0_0_20px_rgba(220,38,38,0.15)] shadow-xl"
+      className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.05] via-white/[0.02] to-black/40 p-5 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.06] shadow-xl overflow-hidden"
+      style={{ fontFamily: "var(--font-roboto), sans-serif" }}
     >
-      {/* Decorative Red Accent Background Hover */}
-      <div className="absolute inset-0 bg-gradient-to-r from-red-600/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none z-0" />
+      {/* Top Accent Strip */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-0.5 opacity-60 group-hover:opacity-100 transition-opacity"
+        style={{
+          background:
+            "linear-gradient(90deg, var(--accent-color), transparent)",
+        }}
+      />
 
-      {/* Card Content Wrapper */}
-      <div className="relative z-10 flex flex-row items-center w-full h-full p-3 gap-4">
-        {/* Thumbnail Stack Layout (Left) */}
-        <div className="relative h-full aspect-2/3 shrink-0 rounded-lg overflow-hidden border border-white/5 bg-neutral-950/85 flex flex-col items-center justify-center shadow-inner group-hover:border-red-600/30 transition-colors duration-300">
-          {/* Layered Cards Effect to represent a playlist/collection */}
-          <div className="absolute top-1.5 w-4/5 h-1 bg-neutral-800/80 rounded-t" />
-          <div className="absolute top-3 w-11/12 h-1 bg-neutral-700/60 rounded-t" />
+      <div
+        className="pointer-events-none absolute -top-14 -right-14 h-32 w-32 rounded-full blur-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-300"
+        style={{ backgroundColor: "var(--accent-color)" }}
+      />
 
-          {/* Main Icon Container */}
-          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-red-600/10 border border-red-600/20 group-hover:bg-red-600/20 group-hover:scale-110 transition-all duration-300 shadow-[0_0_15px_rgba(220,38,38,0.1)]">
-            <CgPlayList className="text-red-500" size={24} />
+      {/* Top Row */}
+      <div className="relative z-10 flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-black/60 shadow-inner transition-transform duration-200 group-hover:scale-105">
+            <CgPlayList size={24} style={{ color: "var(--accent-color)" }} />
           </div>
-        </div>
 
-        {/* Text details (Right) */}
-        <div className="flex flex-col flex-1 min-w-0 h-full justify-between py-1">
-          <div>
-            {/* Badges / Header */}
-            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="px-2 py-0.5 rounded-sm bg-neutral-800 text-neutral-400 text-[9px] font-black tracking-widest uppercase border border-neutral-700">
-                PLAYLIST
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 mb-1">
+              <span
+                className="px-2 py-0.5 rounded-md bg-white/[0.06] text-[10px] font-bold tracking-wider uppercase border border-white/10"
+                style={{ color: "var(--accent-color)" }}
+              >
+                Playlist
               </span>
               <span
-                className={`flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-[9px] font-black tracking-widest uppercase border ${getVisibilityBadgeClass()}`}
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase border ${getVisibilityBadgeClass()}`}
               >
                 {getVisibilityIcon()}
-                {visibility}
+                {effectiveVisibility}
               </span>
             </div>
-
-            {/* Title */}
-            <h3
-              className="text-lg md:text-xl font-bold text-white leading-tight mb-1 truncate group-hover:text-red-500 transition-colors"
-              style={{ fontFamily: "var(--font-bebas)" }}
-            >
+            <h3 className="text-base sm:text-lg font-semibold text-white leading-snug truncate group-hover:text-neutral-100">
               {name}
             </h3>
-
-            {/* Description */}
-            <p className="text-neutral-400 text-xs line-clamp-2 pr-4 leading-relaxed">
-              {description || "No description available."}
-            </p>
-          </div>
-
-          {/* Footer Metadata & Share Action */}
-          <div className="flex items-center justify-between mt-auto">
-            {formattedDate ? (
-              <span className="text-[10px] text-neutral-500">
-                Created: {formattedDate}
-              </span>
-            ) : (
-              <div />
-            )}
-
-            <button
-              onClick={handleCopyLink}
-              title="Copy share link"
-              className="flex items-center justify-center w-8 h-8 rounded-full bg-neutral-800/80 border border-neutral-700/60 hover:bg-red-600 hover:border-red-500 text-neutral-400 hover:text-white transition-all duration-200 cursor-pointer shadow-md hover:scale-105 active:scale-95"
-            >
-              <FaShareAlt size={12} />
-            </button>
           </div>
         </div>
+
+        {effectiveVisibility !== "private" && (
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            title="Copy share link"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-neutral-400 transition-colors hover:border-white/25 hover:bg-white/15 hover:text-white cursor-pointer"
+          >
+            <FaShareAlt size={11} />
+          </button>
+        )}
+      </div>
+
+      {/* Description */}
+      <p className="relative z-10 mt-3.5 text-xs text-neutral-400 line-clamp-2 leading-relaxed min-h-[2.25rem]">
+        {description || "No description available."}
+      </p>
+
+      {/* Footer */}
+      <div className="relative z-10 mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-[11px] text-neutral-500">
+        <span>{formattedDate || "Collection"}</span>
+        <span
+          className="inline-flex items-center gap-1.5 font-semibold opacity-85 group-hover:opacity-100 transition-opacity"
+          style={{ color: "var(--accent-color)" }}
+        >
+          <span>View Collection</span>
+          <FaArrowRight
+            size={10}
+            className="transition-transform group-hover:translate-x-0.5"
+          />
+        </span>
       </div>
     </Link>
   );

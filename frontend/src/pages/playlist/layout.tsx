@@ -2,8 +2,12 @@ import { Outlet } from "react-router-dom";
 
 export default function PlaylistLayout() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex flex-col justify-between selection:bg-red-500/30 overflow-x-hidden">
-      <div className="flex-1 w-full p-10 pb-16 px-4 max-w-7xl mx-auto">
+    <div className="relative min-h-full w-full bg-black text-white px-8 md:px-12 pt-11 pb-12 overflow-x-hidden">
+      <div
+        className="pointer-events-none fixed top-0 left-1/3 h-72 w-72 rounded-full blur-[150px] opacity-15"
+        style={{ backgroundColor: "var(--accent-color)" }}
+      />
+      <div className="relative z-10 w-full">
         <Outlet />
       </div>
     </div>
