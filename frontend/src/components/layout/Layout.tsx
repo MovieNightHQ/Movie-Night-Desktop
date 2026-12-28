@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { SkeletonTheme } from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
@@ -52,7 +52,18 @@ export default function Layout() {
               />
               <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-black">
                 <AnnouncementBanner />
-                <Outlet />
+                <Suspense
+                  fallback={
+                    <div className="flex h-full min-h-[60vh] w-full items-center justify-center">
+                      <div
+                        className="h-9 w-9 animate-spin rounded-full border-2 border-white/15"
+                        style={{ borderTopColor: "var(--accent-color)" }}
+                      />
+                    </div>
+                  }
+                >
+                  <Outlet />
+                </Suspense>
               </main>
             </div>
           </div>

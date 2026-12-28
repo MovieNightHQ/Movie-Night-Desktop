@@ -1,36 +1,45 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TMDBProvider } from "@movienighthq/tmdb/react";
 import Layout from "@/components/layout/Layout";
 import { tmdbClient } from "@/lib/tmdbClient";
-import About from "@/pages/about/about";
-import LoginPage from "@/pages/account/login/page";
-import SignupPage from "@/pages/account/signup/page";
-import ForgotPasswordPage from "@/pages/account/forgot-password/page";
-import ActorPage from "@/pages/actor/page";
-import CategoryPage from "@/pages/category/page";
-import BookmarkPage from "@/pages/dashboard/bookmark/page";
-import DashboardLayout from "@/pages/dashboard/layout";
-import DashboardPage from "@/pages/dashboard/page";
-import DashboardPlaylistsPage from "@/pages/dashboard/playlist/page";
-import DashboardPlaylistDetailPage from "@/pages/dashboard/playlist/PlaylistDetailClient";
-import ExplorePage from "@/pages/explore/page";
-import Home from "@/pages/Home/home";
-import MovieCastPage from "@/pages/movie/cast/page";
-import MoviePage from "@/pages/movie/page";
-import MoviePlayerPage from "@/pages/movie/player/page";
-import NightGuidePage from "@/pages/nightguide/page";
-import NotFound from "@/pages/notFound/not-found";
-import PlaylistLayout from "@/pages/playlist/layout";
-import PublicPlaylistsPage from "@/pages/playlist/page";
-import PlaylistDetailPage from "@/pages/playlist/PlaylistDetailClient";
-import PlaylistSharePage from "@/pages/playlist/share/page";
-import SearchPage from "@/pages/search/page";
-import TvCastPage from "@/pages/tv/cast/page";
-import TvPage from "@/pages/tv/page";
-import TvPlayerPage from "@/pages/tv/player/page";
-import SeasonPage from "@/pages/tv/season/page";
+
+const Home = lazy(() => import("@/pages/Home/home"));
+const ExplorePage = lazy(() => import("@/pages/explore/page"));
+const CategoryPage = lazy(() => import("@/pages/category/page"));
+const SearchPage = lazy(() => import("@/pages/search/page"));
+const MoviePage = lazy(() => import("@/pages/movie/page"));
+const MovieCastPage = lazy(() => import("@/pages/movie/cast/page"));
+const MoviePlayerPage = lazy(() => import("@/pages/movie/player/page"));
+const TvPage = lazy(() => import("@/pages/tv/page"));
+const TvCastPage = lazy(() => import("@/pages/tv/cast/page"));
+const SeasonPage = lazy(() => import("@/pages/tv/season/page"));
+const TvPlayerPage = lazy(() => import("@/pages/tv/player/page"));
+const ActorPage = lazy(() => import("@/pages/actor/page"));
+const NightGuidePage = lazy(() => import("@/pages/nightguide/page"));
+const LoginPage = lazy(() => import("@/pages/account/login/page"));
+const SignupPage = lazy(() => import("@/pages/account/signup/page"));
+const ForgotPasswordPage = lazy(
+  () => import("@/pages/account/forgot-password/page"),
+);
+const DashboardLayout = lazy(() => import("@/pages/dashboard/layout"));
+const DashboardPage = lazy(() => import("@/pages/dashboard/page"));
+const BookmarkPage = lazy(() => import("@/pages/dashboard/bookmark/page"));
+const DashboardPlaylistsPage = lazy(
+  () => import("@/pages/dashboard/playlist/page"),
+);
+const DashboardPlaylistDetailPage = lazy(
+  () => import("@/pages/dashboard/playlist/PlaylistDetailClient"),
+);
+const PlaylistLayout = lazy(() => import("@/pages/playlist/layout"));
+const PublicPlaylistsPage = lazy(() => import("@/pages/playlist/page"));
+const PlaylistDetailPage = lazy(
+  () => import("@/pages/playlist/PlaylistDetailClient"),
+);
+const PlaylistSharePage = lazy(() => import("@/pages/playlist/share/page"));
+const About = lazy(() => import("@/pages/about/about"));
+const NotFound = lazy(() => import("@/pages/notFound/not-found"));
 
 const router = createBrowserRouter([
   {
@@ -96,7 +105,9 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TMDBProvider client={tmdbClient}>
-        <RouterProvider router={router} />
+        <Suspense fallback={<div className="min-h-screen bg-black" />}>
+          <RouterProvider router={router} />
+        </Suspense>
       </TMDBProvider>
     </QueryClientProvider>
   );
