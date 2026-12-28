@@ -1,7 +1,7 @@
 import { useState } from "react";
-import AppImage from "@/components/ui/AppImage";
-import { FaTools, FaRedo, FaExclamationTriangle } from "react-icons/fa";
+import { FaExclamationTriangle, FaRedo, FaTools } from "react-icons/fa";
 import { MdOutlineMedicalServices } from "react-icons/md";
+import AppImage from "@/components/ui/AppImage";
 
 interface MaintenanceScreenProps {
   message?: string;
@@ -25,61 +25,93 @@ export default function MaintenanceScreen({
   };
 
   return (
-    <div className="fixed inset-0 z-[99999] bg-black text-white flex flex-col items-center justify-center p-6 selection:bg-red-600 selection:text-white font-sans overflow-hidden">
+    <div className="fixed inset-0 z-[99999] flex flex-col items-center justify-center overflow-hidden bg-black p-6 text-white">
       {/* Background Image with Overlay */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
+      <div className="pointer-events-none absolute inset-0 z-0">
         <AppImage
           src="/install_page_background.png"
           alt="Maintenance Background"
           fill
-          className="object-cover object-center opacity-40 filter brightness-75 grayscale contrast-125"
+          className="object-cover object-center opacity-25 brightness-75 grayscale"
           priority
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/80 to-black/95 z-10" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-red-600/15 rounded-full blur-[140px] z-10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/85 to-black" />
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[340px] w-[520px] rounded-full blur-[150px] opacity-20"
+          style={{ backgroundColor: "var(--accent-color)" }}
+        />
       </div>
 
       {/* Main Glassmorphism Content Card */}
-      <div className="relative z-20 max-w-lg w-full bg-neutral-900/90 border border-neutral-800 rounded-3xl p-8 md:p-10 text-center shadow-2xl backdrop-blur-2xl flex flex-col items-center">
+      <div className="relative z-20 flex w-full max-w-lg flex-col items-center overflow-hidden rounded-3xl border border-white/12 bg-neutral-950/90 p-8 md:p-10 text-center shadow-2xl backdrop-blur-2xl">
+        <div
+          className="absolute inset-x-0 top-0 h-1"
+          style={{
+            background:
+              "linear-gradient(90deg, var(--accent-color), transparent)",
+          }}
+        />
+
         {/* Animated Badge Icon */}
         <div className="relative mb-6">
-          <div className="w-20 h-20 rounded-2xl bg-red-600/20 border border-red-700/50 flex items-center justify-center text-red-500 shadow-xl shadow-red-950/60 animate-pulse">
-            <FaTools size={36} />
+          <div
+            className="flex h-20 w-20 items-center justify-center rounded-2xl border border-white/12 bg-white/[0.04] animate-pulse"
+            style={{
+              color: "var(--accent-color)",
+              boxShadow: "0 0 28px var(--accent-glow)",
+            }}
+          >
+            <FaTools size={32} />
           </div>
-          <div className="absolute -top-2 -right-2 bg-amber-500 text-black p-1.5 rounded-full shadow-md">
-            <FaExclamationTriangle size={14} />
+          <div className="absolute -top-2 -right-2 rounded-full bg-amber-500 p-1.5 text-black shadow-md">
+            <FaExclamationTriangle size={12} />
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-red-950/70 border border-red-800/60 text-red-400 mb-4">
-          <MdOutlineMedicalServices size={14} />
+        <span
+          className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-neutral-300"
+          style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+        >
+          <MdOutlineMedicalServices
+            size={14}
+            style={{ color: "var(--accent-color)" }}
+          />
           System Maintenance Active
         </span>
 
-        <h1 className="text-4xl md:text-5xl font-extrabold font-bebas tracking-wide text-white mb-3 leading-none">
+        <h1 className="text-3xl md:text-4xl font-bold uppercase tracking-wide text-white mb-3 leading-none">
           We&apos;ll Be Right Back
         </h1>
 
-        <div className="w-12 h-1 bg-red-600 rounded-full mb-6" />
-
-        <p className="text-gray-300 text-sm md:text-base leading-relaxed font-light mb-8 bg-black/40 border border-neutral-800/80 p-4 rounded-xl">
+        <p
+          className="mb-7 w-full rounded-2xl border border-white/10 bg-black/45 p-4 text-xs sm:text-sm leading-relaxed text-neutral-300"
+          style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+        >
           {message}
         </p>
 
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row gap-3 w-full justify-center">
-          <button
-            onClick={handleRetry}
-            disabled={checking}
-            className="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-gradient-to-r from-red-600 via-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-red-950/70 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <FaRedo className={`text-white ${checking ? "animate-spin" : ""}`} size={14} />
+        {/* Action Button */}
+        <button
+          type="button"
+          onClick={handleRetry}
+          disabled={checking}
+          className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          style={{
+            backgroundColor: "var(--accent-color)",
+            boxShadow: "0 6px 20px var(--accent-glow)",
+            fontFamily: "var(--font-roboto), sans-serif",
+          }}
+        >
+          <FaRedo className={checking ? "animate-spin" : ""} size={13} />
+          <span>
             {checking ? "Checking Connection..." : "Check Status Again"}
-          </button>
-        </div>
+          </span>
+        </button>
 
-        {/* Desktop Helper Note */}
-        <p className="text-xs text-gray-500 mt-6 font-mono">
+        <p
+          className="mt-6 text-[11px] font-medium text-neutral-500"
+          style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+        >
           Movie Night Desktop • Windows Edition
         </p>
       </div>

@@ -80,13 +80,22 @@ export default function AnnouncementBanner() {
   return (
     <>
       {updateAvailable && (
-        <div className="w-full px-4 pt-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-700/40 bg-red-950/40 px-4 py-2.5 text-xs text-red-100">
+        <div
+          className="w-full px-8 md:px-12 pt-3 lg:pr-28"
+          style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-2.5 text-xs text-neutral-200 backdrop-blur-xl">
             <div className="flex items-center gap-2.5">
-              <LuDownload className="shrink-0 text-red-400" size={16} />
+              <LuDownload
+                className="shrink-0"
+                size={15}
+                style={{ color: "var(--accent-color)" }}
+              />
               <span>
                 A new version (
-                <span className="font-mono font-semibold">v{version.latest}</span>
+                <span className="font-mono font-semibold text-white">
+                  v{version.latest}
+                </span>
                 ) is available.
               </span>
             </div>
@@ -94,7 +103,11 @@ export default function AnnouncementBanner() {
               href={version.downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-lg bg-red-600 px-3 py-1 font-semibold text-white transition-colors hover:bg-red-500"
+              className="rounded-xl px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: "var(--accent-color)",
+                boxShadow: "0 4px 12px var(--accent-glow)",
+              }}
             >
               Download
             </a>
