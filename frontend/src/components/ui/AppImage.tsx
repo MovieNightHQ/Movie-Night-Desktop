@@ -1,4 +1,8 @@
 import { useEffect, useState, type ImgHTMLAttributes } from "react";
+import {
+  usePreferencesStore,
+  type ImageQuality,
+} from "@/store/usePreferencesStore";
 
 export interface AppImageProps
   extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> {
@@ -9,8 +13,37 @@ export interface AppImageProps
   fallbackSrc?: string;
 }
 
+const QUALITY_MAP: Record<Exclude<ImageQuality, "high">, Record<string, string>> = {
+  medium: {
+    original: "w1280",
+    w1280: "w780",
+    w780: "w500",
+    w500: "w342",
+    h632: "w342",
+  },
+  low: {
+    original: "w780",
+    w1280: "w500",
+    w780: "w342",
+    w500: "w185",
+    h632: "w185",
+    w342: "w185",
+  },
+};
+
+function resolveQualityUrl(url: string, quality: ImageQuality): string {
+  if (!url || quality === "high") return url;
+  const match = url.match(
+    /^(https:\/\/image\.tmdb\.org\/t\/p\/)(original|w\d+|h\d+)(\/.*)$/,
+  );
+  if (!match) return url;
+  const [, prefix, size, suffix] = match;
+  const mappedSize = QUALITY_MAP[quality][size] ?? size;
+  return `${prefix}${mappedSize}${suffix}`;
+}
+
 /**
- * Reusable image wrapper replacing next/image with fill, priority, and fallback support.
+ * Reusable image wrapper with fill, priority, fallback, lazy loading, and TMDB quality scaling.
  */
 export default function AppImage({
   src,
@@ -23,11 +56,13 @@ export default function AppImage({
   loading,
   ...rest
 }: AppImageProps) {
-  const [imgSrc, setImgSrc] = useState(src);
+  const imageQuality = usePreferencesStore((state) => state.imageQuality);
+  const resolvedSrc = resolveQualityUrl(src, imageQuality);
+  const [imgSrc, setImgSrc] = useState(resolvedSrc);
 
   useEffect(() => {
-    setImgSrc(src);
-  }, [src]);
+    setImgSrc(resolvedSrc);
+  }, [resolvedSrc]);
 
   const handleError: ImgHTMLAttributes<HTMLImageElement>["onError"] = (e) => {
     if (fallbackSrc && imgSrc !== fallbackSrc) {
