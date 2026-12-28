@@ -9,9 +9,17 @@ export default function PlaylistDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-3">
-        <div className="w-10 h-10 border-4 border-t-red-600 border-neutral-850 rounded-full animate-spin" />
-        <p className="text-sm text-neutral-400">Loading playlist details...</p>
+      <div className="flex flex-col items-center justify-center min-h-[380px] gap-3 rounded-2xl border border-white/10 bg-white/[0.03]">
+        <div
+          className="h-9 w-9 animate-spin rounded-full border-2 border-white/15"
+          style={{ borderTopColor: "var(--accent-color)" }}
+        />
+        <p
+          className="text-xs text-neutral-400"
+          style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+        >
+          Loading playlist details...
+        </p>
       </div>
     );
   }
@@ -20,21 +28,24 @@ export default function PlaylistDetailPage() {
     const message =
       error instanceof Error ? error.message : "Failed to load playlist.";
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] text-center max-w-md mx-auto space-y-4">
+      <div
+        className="mx-auto flex max-w-md flex-col items-center justify-center space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-16 text-center"
+        style={{ fontFamily: "var(--font-roboto), sans-serif" }}
+      >
         <h2
-          className="text-2xl font-bold text-red-500 uppercase tracking-widest"
-          style={{ fontFamily: "var(--font-bebas)" }}
+          className="text-xl font-bold uppercase tracking-wider"
+          style={{ color: "var(--accent-color)" }}
         >
           Access Restricted
         </h2>
-        <p className="text-sm text-neutral-400 leading-relaxed">
+        <p className="text-sm leading-relaxed text-neutral-400">
           {message === "Unauthorized"
             ? "This is a private playlist. You must be logged in as the owner to view it."
             : message}
         </p>
         <Link
           to={routes.playlists()}
-          className="px-5 py-2.5 bg-neutral-900 border border-neutral-800 hover:border-red-600/50 text-white rounded-lg transition cursor-pointer"
+          className="rounded-xl border border-white/10 bg-white/[0.05] px-5 py-2.5 text-xs font-semibold text-white transition hover:border-white/25 hover:bg-white/10"
         >
           Back to Playlists
         </Link>
