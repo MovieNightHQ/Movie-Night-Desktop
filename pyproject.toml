@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "pywebview>=5.4",
+    "curl_cffi>=0.7",
 ]
 
 [project.optional-dependencies]

@@ -101,6 +101,10 @@ export default function TvPlayerPage() {
     <StreamPlayerLayout
       title={tv.name || "Unknown Content"}
       subtitle={`S${currentSeason} • E${currentEpisode}`}
+      tmdbId={id}
+      mediaType="tv"
+      season={Number(currentSeason) || 1}
+      episode={Number(currentEpisode) || 1}
       backLabel="Back to series"
       embedUrl={embedUrl}
       sources={sources}

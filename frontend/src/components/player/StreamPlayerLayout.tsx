@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { FaBan, FaCheck, FaShieldHalved } from "react-icons/fa6";
+import { FaBan, FaCheck, FaDownload, FaShieldHalved } from "react-icons/fa6";
 import { HiOutlineChevronDown } from "react-icons/hi2";
 import { StreamButtonSkeleton } from "@/components/player/StreamButtonSkeleton";
+import StreamDownloadModal from "@/components/player/StreamDownloadModal";
 import AppImage from "@/components/ui/AppImage";
 import BackButton from "@/components/ui/BackButton";
 import type { StreamSource } from "@/constant/types";
 import { generateServerAvatar } from "@/lib/generateMovieAvatar";
 import { useAppConfigStore } from "@/store/useAppConfigStore";
+import type { DetectedStream } from "@/types/desktop";
 
 interface StreamPlayerLayoutProps {
   title: string;
   subtitle?: string;
+  tmdbId?: string | number;
+  mediaType?: "movie" | "tv";
+  season?: number;
+  episode?: number;
   backLabel: string;
   embedUrl: string | null;
   sources: StreamSource[];
@@ -24,6 +30,10 @@ interface StreamPlayerLayoutProps {
 export default function StreamPlayerLayout({
   title,
   subtitle,
+  tmdbId,
+  mediaType = "movie",
+  season,
+  episode,
   backLabel,
   embedUrl,
   sources,
@@ -34,16 +44,50 @@ export default function StreamPlayerLayout({
   children,
 }: StreamPlayerLayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
+  const [detectedStreams, setDetectedStreams] = useState<DetectedStream[]>([]);
   const [isIframeLoading, setIsIframeLoading] = useState(Boolean(embedUrl));
   const [adShield, setAdShield] = useState(true);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setDetectedStreams([]);
+    void window.pywebview?.api?.clear_detected_streams?.();
+
     if (embedUrl) {
       setIsIframeLoading(true);
     } else {
       setIsIframeLoading(false);
     }
+  }, [embedUrl]);
+
+  useEffect(() => {
+    if (!embedUrl) return;
+    const api = window.pywebview?.api;
+    if (!api?.get_detected_streams) return;
+
+    const poll = async () => {
+      try {
+        const list = await api.get_detected_streams!();
+        if (Array.isArray(list)) {
+          setDetectedStreams((prev) => {
+            if (
+              prev.length === list.length &&
+              prev.every((item, i) => item.url === list[i]?.url)
+            ) {
+              return prev;
+            }
+            return list;
+          });
+        }
+      } catch {
+        // ignore polling errors
+      }
+    };
+
+    void poll();
+    const timer = window.setInterval(poll, 2000);
+    return () => window.clearInterval(timer);
   }, [embedUrl]);
 
   const watchEnabled = useAppConfigStore(
@@ -109,6 +153,39 @@ export default function StreamPlayerLayout({
           {watchEnabled && (
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               {headerActions}
+
+              <button
+                type="button"
+                onClick={() => setDownloadOpen(true)}
+                title={
+                  detectedStreams.length > 0
+                    ? `${detectedStreams.length} stream(s) ready to download`
+                    : "Press Play on a server to capture stream for download"
+                }
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  detectedStreams.length > 0
+                    ? "border-white/20 bg-white/10 text-white hover:bg-white/15"
+                    : "border-white/10 bg-white/5 text-neutral-400 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <FaDownload
+                  size={12}
+                  style={
+                    detectedStreams.length > 0
+                      ? { color: "var(--accent-color)" }
+                      : undefined
+                  }
+                />
+                <span>Download</span>
+                {detectedStreams.length > 0 && (
+                  <span
+                    className="rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white"
+                    style={{ backgroundColor: "var(--accent-color)" }}
+                  >
+                    {detectedStreams.length}
+                  </span>
+                )}
+              </button>
 
               <button
                 type="button"
@@ -272,6 +349,17 @@ export default function StreamPlayerLayout({
           </>
         )}
       </div>
+
+      <StreamDownloadModal
+        isOpen={downloadOpen}
+        title={subtitle ? `${title} - ${subtitle}` : title}
+        tmdbId={tmdbId}
+        mediaType={mediaType}
+        season={season}
+        episode={episode}
+        streams={detectedStreams}
+        onClose={() => setDownloadOpen(false)}
+      />
     </div>
   );
 }

@@ -18,6 +18,7 @@ const SeasonPage = lazy(() => import("@/pages/tv/season/page"));
 const TvPlayerPage = lazy(() => import("@/pages/tv/player/page"));
 const ActorPage = lazy(() => import("@/pages/actor/page"));
 const NightGuidePage = lazy(() => import("@/pages/nightguide/page"));
+const DownloadsPage = lazy(() => import("@/pages/downloads/page"));
 const LoginPage = lazy(() => import("@/pages/account/login/page"));
 const SignupPage = lazy(() => import("@/pages/account/signup/page"));
 const ForgotPasswordPage = lazy(
@@ -61,6 +62,7 @@ const router = createBrowserRouter([
       { path: "/tv/:id/player/:season/:ep", element: <TvPlayerPage /> },
       { path: "/actor/:id", element: <ActorPage /> },
       { path: "/nightguide", element: <NightGuidePage /> },
+      { path: "/downloads", element: <DownloadsPage /> },
       { path: "/account/login", element: <LoginPage /> },
       { path: "/account/signup", element: <SignupPage /> },
       { path: "/account/forgot-password", element: <ForgotPasswordPage /> },

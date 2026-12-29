@@ -12,6 +12,7 @@ import MaintenanceScreen from "@/components/ui/MaintenanceScreen";
 import QuickSearchModal from "@/components/ui/QuickSearchModal";
 import SplashScreen from "@/components/ui/SplashScreen";
 import { useAccentThemeSync } from "@/hooks/useAccentThemeSync";
+import { useDownloadPoller } from "@/hooks/useDownloadPoller";
 import { useMaintenanceStatus } from "@/hooks/useMaintenanceStatus";
 import { useGlobalHotkeys } from "@/hooks/useGlobalHotkeys";
 import { useAppConfigStore } from "@/store/useAppConfigStore";
@@ -23,6 +24,7 @@ export default function Layout() {
   const { maintenance, checkMaintenance, config } = useMaintenanceStatus();
   const updateRequired = useAppConfigStore((state) => state.updateRequired);
   useAccentThemeSync();
+  useDownloadPoller();
   useGlobalHotkeys({
     onOpenQuickSearch: () => setQuickSearchOpen(true),
     onOpenShortcuts: () => setShortcutsOpen(true),
