@@ -1,5 +1,5 @@
-import { Suspense, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Suspense, useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import { SkeletonTheme } from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import ToastProvider from "@/components/ui/ToastProvider";
@@ -16,10 +16,16 @@ import { useDownloadPoller } from "@/hooks/useDownloadPoller";
 import { useMaintenanceStatus } from "@/hooks/useMaintenanceStatus";
 import { useGlobalHotkeys } from "@/hooks/useGlobalHotkeys";
 import { useAppConfigStore } from "@/store/useAppConfigStore";
+import { scrollMainToTop } from "@/lib/scroll";
 
 export default function Layout() {
+  const { pathname, search } = useLocation();
   const [quickSearchOpen, setQuickSearchOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  useEffect(() => {
+    scrollMainToTop("auto");
+  }, [pathname, search]);
 
   const { maintenance, checkMaintenance, config } = useMaintenanceStatus();
   const updateRequired = useAppConfigStore((state) => state.updateRequired);
