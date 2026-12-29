@@ -11,8 +11,8 @@ import {
 } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import AppImage from "@/components/ui/AppImage";
-import { posterUrl } from "@/constant/main";
-import type { Movie } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { Movie } from "@/types";
 import { useQuickSearch } from "@/hooks/useQuickSearch";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { encodeId } from "@/lib/hash";
@@ -164,9 +164,9 @@ export default function QuickSearchModal({
                   ""
                 ).split("-")[0];
                 const imageSrc = item.poster_path
-                  ? posterUrl + item.poster_path
+                  ? imageUrl(item.poster_path, "w500")!
                   : item.profile_path
-                    ? posterUrl + item.profile_path
+                    ? imageUrl(item.profile_path, "w500")!
                     : generateMovieAvatar(title);
 
                 return (

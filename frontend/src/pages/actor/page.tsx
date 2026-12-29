@@ -23,8 +23,8 @@ import ImagePreviewModal from "@/components/ui/ImagePreviewModal";
 import MediaGrid from "@/components/ui/MediaGrid";
 import NotFoundMessage from "@/components/ui/NotFoundMessage";
 import ShareButton from "@/components/ui/ShareButton";
-import { profileUrl } from "@/constant/main";
-import type { Movie, MovieSummary } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { Movie, MovieSummary } from "@/types";
 import { useActorDetails } from "@/hooks/useActorDetails";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { decodeId } from "@/lib/hash";
@@ -96,7 +96,7 @@ export default function ActorPage() {
 
   const fallbackAvatar = generateMovieAvatar(data.name || "Unknown");
   const imageSrc = data.profile_path
-    ? profileUrl + data.profile_path
+    ? imageUrl(data.profile_path, "h632")!
     : fallbackAvatar;
   const hasLongBio = (data.biography?.length ?? 0) > 360;
 
@@ -360,7 +360,7 @@ export default function ActorPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
               {pagedPhotos.map((photo, idx) => {
-                const src = profileUrl + photo.file_path;
+                const src = imageUrl(photo.file_path, "h632")!;
                 return (
                   <button
                     key={photo.file_path}

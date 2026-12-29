@@ -20,7 +20,7 @@ import {
   shortcuts,
   stats,
   techStack,
-} from "@/constant/about.constant";
+} from "@/constants/about";
 import { routes } from "@/lib/routes";
 import { CURRENT_APP_VERSION } from "@/services/configService";
 import { useAppConfigStore } from "@/store/useAppConfigStore";

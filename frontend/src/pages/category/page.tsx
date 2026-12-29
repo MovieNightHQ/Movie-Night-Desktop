@@ -3,7 +3,7 @@ import { FaClapperboard, FaFilm, FaTv } from "react-icons/fa6";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import MediaGrid from "@/components/ui/MediaGrid";
 import Pagination from "@/components/ui/Pagination";
-import { categories } from "@/constant/main";
+import { categories } from "@/constants";
 import { useCategoryCatalog } from "@/hooks/useCategoryCatalog";
 import { routes } from "@/lib/routes";
 import { scrollMainToTop } from "@/lib/scroll";

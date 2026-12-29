@@ -2,7 +2,7 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import type { Bookmark, Playlist, Visibility } from "@/constant/types";
+import type { Bookmark, Playlist, Visibility } from "@/types";
 import {
   addMovieToWatchlist,
   createPlaylists,

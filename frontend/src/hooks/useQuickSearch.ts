@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchMulti } from "@movienighthq/tmdb/react";
 import { useDebouncedValue } from "./useDebouncedValue";
-import type { Movie } from "@/constant/types";
+import type { Movie } from "@/types";
 
 const HISTORY_KEY = "mn_search_history";
 const MAX_HISTORY = 5;

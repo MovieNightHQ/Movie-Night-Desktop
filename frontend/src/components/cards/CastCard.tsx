@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import AppImage from "@/components/ui/AppImage";
-import { posterUrl } from "@/constant/main";
-import type { Cast, CastSectionProps } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { Cast, CastSectionProps } from "@/types";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { encodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
@@ -28,7 +28,7 @@ export default function CastList({
       {displayCast.map((item: Cast) => {
         const fallbackAvatar = generateMovieAvatar(item.name);
         const imageSrc = item.profile_path
-          ? `${posterUrl}${item.profile_path}`
+          ? imageUrl(item.profile_path, "w500")!
           : fallbackAvatar;
 
         return (

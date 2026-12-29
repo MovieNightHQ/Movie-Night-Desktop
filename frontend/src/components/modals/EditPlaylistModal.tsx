@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useForm } from "react-hook-form";
 import { FaGlobe, FaLink, FaLock, FaPen, FaXmark } from "react-icons/fa6";
 import { z } from "zod";
-import type { Visibility } from "@/constant/types";
+import type { Visibility } from "@/types";
 import { showToast } from "@/lib/toast";
 import { zodFormResolver } from "@/lib/validations/auth";
 import { updatePlaylistById } from "@/services/playlistService";

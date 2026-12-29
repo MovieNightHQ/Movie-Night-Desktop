@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { StreamSource } from "@/constant/types";
+import type { StreamSource } from "@/types";
 import { fetchWatchServer } from "@/services/watchServerService";
 
 export function useWatchServers(type: "movie" | "tv", enabled = true) {

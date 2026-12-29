@@ -2,8 +2,8 @@ import { FaStar } from "react-icons/fa";
 import { FaCircleInfo } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 import AppImage from "@/components/ui/AppImage";
-import { backdropUrl } from "@/constant/main";
-import type { Genre, Movie } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { Genre, Movie } from "@/types";
 import { encodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
 
@@ -31,7 +31,7 @@ export default function CarouselSlider({
   return (
     <div className="relative w-full h-full select-none">
       <AppImage
-        src={backdropUrl + item.backdrop_path}
+        src={imageUrl(item.backdrop_path, "w1280") || ""}
         alt={title}
         fill
         priority={index === 0}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTMDB } from "@movienighthq/tmdb/react";
-import type { Movie } from "@/constant/types";
+import type { Movie } from "@/types";
 import { scrollMainToTop } from "@/lib/scroll";
 
 interface DiscoverResponse {

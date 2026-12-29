@@ -16,7 +16,7 @@ import BackButton from "@/components/ui/BackButton";
 import ImagePreviewModal from "@/components/ui/ImagePreviewModal";
 import NotFoundMessage from "@/components/ui/NotFoundMessage";
 import ShareButton from "@/components/ui/ShareButton";
-import { backdropUrl, posterUrl } from "@/constant/main";
+import { imageUrl } from "@movienighthq/tmdb";
 import { useTvDetails } from "@/hooks/useTvDetails";
 import formatDate from "@/lib/formatDate";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
@@ -43,7 +43,7 @@ export default function TvPage() {
 
   const fallbackPoster = generateMovieAvatar(data.name || "Unknown");
   const imageSrc = data.poster_path
-    ? posterUrl + data.poster_path
+    ? imageUrl(data.poster_path, "w500")!
     : fallbackPoster;
 
   const trailerKey =
@@ -63,7 +63,7 @@ export default function TvPage() {
         <div className="absolute inset-0">
           {data.backdrop_path ? (
             <AppImage
-              src={`${backdropUrl}${data.backdrop_path}`}
+              src={imageUrl(data.backdrop_path, "w1280") || ""}
               alt={data.name || "TV show backdrop"}
               fill
               className="object-cover object-center"

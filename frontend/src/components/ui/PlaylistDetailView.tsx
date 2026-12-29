@@ -14,8 +14,8 @@ import {
 } from "react-icons/fa";
 import PlaylistMovieCard from "@/components/cards/PlaylistMovieCard";
 import AppImage from "@/components/ui/AppImage";
-import { backdropUrl } from "@/constant/main";
-import type { Movie } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { Movie } from "@/types";
 import { routes } from "@/lib/routes";
 import { showToast } from "@/lib/toast";
 import { buildShareUrl, formatShareText } from "@/services/configService";
@@ -105,7 +105,7 @@ export default function PlaylistDetailView({ playlist }: PlaylistDetailProps) {
   const firstBackdrop = playlistItems.find(
     (item) => item.movies?.backdrop_path,
   )?.movies?.backdrop_path;
-  const headerCoverSrc = firstBackdrop ? backdropUrl + firstBackdrop : null;
+  const headerCoverSrc = imageUrl(firstBackdrop, "w1280");
 
   return (
     <div className="space-y-5">

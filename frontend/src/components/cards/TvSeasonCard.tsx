@@ -1,8 +1,8 @@
 import { FaStar } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import AppImage from "@/components/ui/AppImage";
-import { posterUrl } from "@/constant/main";
-import type { TvSeasonCardProps } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { TvSeasonCardProps } from "@/types";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { encodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
@@ -14,7 +14,7 @@ export default function TvSeasonCard({ season, seriesId }: TvSeasonCardProps) {
 
   const fallbackAvatar = generateMovieAvatar(title || "Unknown");
   const imageSrc = season.poster_path
-    ? posterUrl + season.poster_path
+    ? imageUrl(season.poster_path, "w500")!
     : fallbackAvatar;
 
   const encodedId =

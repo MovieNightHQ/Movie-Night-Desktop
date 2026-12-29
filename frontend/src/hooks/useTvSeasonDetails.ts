@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTMDB } from "@movienighthq/tmdb/react";
-import type { SeasonDetail } from "@/constant/types";
+import type { SeasonDetail } from "@/types";
 import { useTvDetails } from "./useTvDetails";
 
 export function useTvSeasonDetails(

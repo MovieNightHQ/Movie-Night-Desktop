@@ -7,7 +7,7 @@ import {
 } from "react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import MovieCard from "@/components/cards/MovieCard";
-import type { Movie } from "@/constant/types";
+import type { Movie } from "@/types";
 
 type Props = {
   title: string;

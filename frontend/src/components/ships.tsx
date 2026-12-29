@@ -1,4 +1,4 @@
-import type { RatingStarsProps } from "@/constant/types";
+import type { RatingStarsProps } from "@/types";
 import { FaStar, FaRegStar, FaStarHalfAlt } from "react-icons/fa";
 
 export function Ships({ ship }: { ship: React.ReactNode }) {

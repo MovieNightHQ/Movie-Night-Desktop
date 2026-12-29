@@ -7,8 +7,8 @@ import AppImage from "@/components/ui/AppImage";
 import BackButton from "@/components/ui/BackButton";
 import ImagePreviewModal from "@/components/ui/ImagePreviewModal";
 import NotFoundMessage from "@/components/ui/NotFoundMessage";
-import { backdropUrl, posterUrl } from "@/constant/main";
-import type { Episode } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { Episode } from "@/types";
 import { useTvSeasonDetails } from "@/hooks/useTvSeasonDetails";
 import formatDate from "@/lib/formatDate";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
@@ -40,7 +40,7 @@ export default function SeasonPage() {
 
   const fallbackPoster = generateMovieAvatar(season.name || "Unknown");
   const imageSrc = season.poster_path
-    ? posterUrl + season.poster_path
+    ? imageUrl(season.poster_path, "w500")!
     : fallbackPoster;
 
   const trailerKey =
@@ -61,7 +61,7 @@ export default function SeasonPage() {
         <div className="absolute inset-0">
           {series.backdrop_path ? (
             <AppImage
-              src={backdropUrl + series.backdrop_path}
+              src={imageUrl(series.backdrop_path, "w1280") || ""}
               alt={series.name}
               fill
               className="object-cover object-center"
@@ -172,7 +172,7 @@ export default function SeasonPage() {
               <div className="relative w-full md:w-64 lg:w-76 aspect-video shrink-0 bg-neutral-900 overflow-hidden">
                 {episode.still_path ? (
                   <AppImage
-                    src={`${posterUrl}${episode.still_path}`}
+                    src={imageUrl(episode.still_path, "w500") || ""}
                     alt={episode.name}
                     fill
                     className="object-cover brightness-[0.85] group-hover:brightness-105 group-hover:scale-105 transition-all duration-300"

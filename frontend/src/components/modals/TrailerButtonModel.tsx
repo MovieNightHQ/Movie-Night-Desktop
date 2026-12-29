@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaCirclePlay, FaXmark } from "react-icons/fa6";
-import { youtubeEmbedUrl } from "@/constant/main";
+import { youtubeEmbedUrl } from "@/constants";
 
 interface TrailerModalProps {
   trailerKey: string | null | undefined;
