@@ -18,8 +18,8 @@ import PlaylistMovieCard from "@/components/cards/PlaylistMovieCard";
 import ConfirmModal from "@/components/modals/ConfirmModal";
 import EditPlaylistModal from "@/components/modals/EditPlaylistModal";
 import AppImage from "@/components/ui/AppImage";
-import { backdropUrl } from "@/constant/main";
-import type { Movie, Visibility } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { Movie, Visibility } from "@/types";
 import { usePlaylistDetail } from "@/hooks/usePlaylistsData";
 import { routes } from "@/lib/routes";
 import { showToast } from "@/lib/toast";
@@ -179,7 +179,7 @@ export default function DashboardPlaylistDetailPage() {
   const firstBackdrop = playlistItems.find(
     (item: any) => item.movies?.backdrop_path,
   )?.movies?.backdrop_path;
-  const headerCoverSrc = firstBackdrop ? backdropUrl + firstBackdrop : null;
+  const headerCoverSrc = imageUrl(firstBackdrop, "w1280");
   const formattedDate = playlist.created_at
     ? new Date(playlist.created_at).toLocaleDateString(undefined, {
         year: "numeric",

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useGenresMovie, useTrendingMovies } from "@movienighthq/tmdb/react";
-import type { Genre, Movie } from "@/constant/types";
+import type { Genre, Movie } from "@/types";
 
 export function useBannerMovies() {
   const trendingQuery = useTrendingMovies("week");

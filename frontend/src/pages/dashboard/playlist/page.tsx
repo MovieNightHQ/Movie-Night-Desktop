@@ -19,7 +19,7 @@ import DashboardPlaylistCard, {
 } from "@/components/cards/DashboardPlaylistCard";
 import ConfirmModal from "@/components/modals/ConfirmModal";
 import EditPlaylistModal from "@/components/modals/EditPlaylistModal";
-import type { Visibility } from "@/constant/types";
+import type { Visibility } from "@/types";
 import { useMyPlaylists } from "@/hooks/usePlaylistsData";
 import { showToast } from "@/lib/toast";
 import { zodFormResolver } from "@/lib/validations/auth";

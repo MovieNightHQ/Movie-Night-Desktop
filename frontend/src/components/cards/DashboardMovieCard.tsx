@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import AppImage from "@/components/ui/AppImage";
-import { backdropUrl, posterUrl } from "@/constant/main";
-import type { DashboardMovieCardProps } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { DashboardMovieCardProps } from "@/types";
 import { encodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
 
@@ -29,7 +29,7 @@ export default function DashboardMovieCard(movie: DashboardMovieCardProps) {
       <div className="absolute inset-0 z-0">
         {movie.backdrop_path ? (
           <AppImage
-            src={backdropUrl + movie.backdrop_path}
+            src={imageUrl(movie.backdrop_path, "w1280") || ""}
             alt={movie.title || "Backdrop"}
             fill
             className="object-cover opacity-30 group-hover:opacity-45 group-hover:scale-105 transition-all duration-500"
@@ -47,7 +47,7 @@ export default function DashboardMovieCard(movie: DashboardMovieCardProps) {
         {movie.poster_path ? (
           <div className="relative h-full aspect-2/3 shrink-0 rounded-xl overflow-hidden border border-white/10 shadow-lg transition-colors group-hover:border-white/25">
             <AppImage
-              src={posterUrl + movie.poster_path}
+              src={imageUrl(movie.poster_path, "w500") || ""}
               alt={movie.title || "Poster"}
               fill
               className="object-cover"

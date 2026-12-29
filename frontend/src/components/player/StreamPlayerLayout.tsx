@@ -5,7 +5,7 @@ import { StreamButtonSkeleton } from "@/components/player/StreamButtonSkeleton";
 import StreamDownloadModal from "@/components/player/StreamDownloadModal";
 import AppImage from "@/components/ui/AppImage";
 import BackButton from "@/components/ui/BackButton";
-import type { StreamSource } from "@/constant/types";
+import type { StreamSource } from "@/types";
 import { generateServerAvatar } from "@/lib/generateMovieAvatar";
 import { useAppConfigStore } from "@/store/useAppConfigStore";
 import type { DetectedStream } from "@/types/desktop";

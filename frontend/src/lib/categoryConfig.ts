@@ -1,4 +1,4 @@
-import { GENRE_MAP } from "@/constant/main";
+import { GENRE_MAP } from "@/constants";
 
 export interface CategoryInfo {
   endpoint: string;

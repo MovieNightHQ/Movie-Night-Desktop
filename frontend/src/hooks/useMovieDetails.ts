@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTMDB } from "@movienighthq/tmdb/react";
-import type { Collection, MovieDetail } from "@/constant/types";
+import type { Collection, MovieDetail } from "@/types";
 
 export function useMovieDetails(id?: string | null) {
   const tmdb = useTMDB();

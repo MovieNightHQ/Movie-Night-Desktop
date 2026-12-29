@@ -10,7 +10,7 @@ import {
   LuPanelLeftClose,
   LuPanelLeftOpen,
 } from "react-icons/lu";
-import { categories } from "@/constant/main";
+import { categories } from "@/constants";
 import AppImage from "./AppImage";
 import DesktopHeader from "./DesktopHeader";
 import DesktopTrayControls from "./DesktopTrayControls";

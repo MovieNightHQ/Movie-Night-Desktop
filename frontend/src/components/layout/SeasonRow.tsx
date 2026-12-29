@@ -8,7 +8,7 @@ import {
 } from "react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import TvSeasonCard from "@/components/cards/TvSeasonCard";
-import type { Season } from "@/constant/types";
+import type { Season } from "@/types";
 
 export default function SeasonRow({
   seasons,

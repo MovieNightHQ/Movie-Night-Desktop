@@ -1,7 +1,7 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
 import { useUserStore } from "@/store/useUserStore";
-import type { Bookmark } from "@/constant/types";
+import type { Bookmark } from "@/types";
 import {
   fetchIsBookMarked,
   removeBookMark,

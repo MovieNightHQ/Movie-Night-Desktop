@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Message } from "@/constant/types";
+import type { Message } from "@/types";
 import {
   askAI,
   clearConversation,

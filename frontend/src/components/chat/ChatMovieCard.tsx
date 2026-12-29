@@ -1,8 +1,8 @@
 import { FaPlay, FaStar } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import AppImage from "@/components/ui/AppImage";
-import { posterUrl } from "@/constant/main";
-import type { Movie } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { Movie } from "@/types";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { encodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
@@ -19,7 +19,7 @@ export default function ChatMovieCard({ movie }: { movie: Movie }) {
 
   const fallbackAvatar = generateMovieAvatar(originalTitle);
   const imageSrc = movie.poster_path
-    ? posterUrl + movie.poster_path
+    ? imageUrl(movie.poster_path, "w500")!
     : fallbackAvatar;
 
   return (

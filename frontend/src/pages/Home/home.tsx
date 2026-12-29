@@ -1,6 +1,6 @@
 import SectionRow from "@/components/layout/SectionRow";
 import { SectionSkeleton } from "@/components/Skeleton/Skeleton";
-import type { SectionProps } from "@/constant/types";
+import type { SectionProps } from "@/types";
 import { useHomeSections } from "@/hooks/useHomeSections";
 import { useSectionMovies } from "@/hooks/useSectionMovies";
 import Carousel from "@/pages/Home/components/Carousel";

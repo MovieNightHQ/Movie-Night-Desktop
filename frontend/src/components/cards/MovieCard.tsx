@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { FaPlay, FaStar } from "react-icons/fa";
 import AppImage from "@/components/ui/AppImage";
-import { posterUrl } from "@/constant/main";
-import type { Movie, MovieCardProps } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { Movie, MovieCardProps } from "@/types";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { encodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
@@ -47,9 +47,9 @@ export default function MovieCard({ movie, size = "medium" }: MovieCardProps) {
   const fallbackAvatar = generateMovieAvatar(title || "Unknown");
   const imageSrc =
     isPerson && movie.profile_path
-      ? posterUrl + movie.profile_path
+      ? imageUrl(movie.profile_path, "w500")!
       : movie.poster_path
-        ? posterUrl + movie.poster_path
+        ? imageUrl(movie.poster_path, "w500")!
         : fallbackAvatar;
 
   return (

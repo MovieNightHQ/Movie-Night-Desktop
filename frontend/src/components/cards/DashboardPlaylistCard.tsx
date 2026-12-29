@@ -17,7 +17,7 @@ import {
   FaShareAlt,
   FaTrash,
 } from "react-icons/fa";
-import type { PlaylistData, Visibility } from "@/constant/types";
+import type { PlaylistData, Visibility } from "@/types";
 import { routes } from "@/lib/routes";
 import { showToast } from "@/lib/toast";
 import { buildShareUrl, formatShareText } from "@/services/configService";

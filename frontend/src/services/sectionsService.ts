@@ -1,4 +1,4 @@
-import type { SectionData } from "@/constant/types";
+import type { SectionData } from "@/types";
 import { movieNightSupabase } from "@/lib/movienightSupabase";
 
 export const getSections = () =>

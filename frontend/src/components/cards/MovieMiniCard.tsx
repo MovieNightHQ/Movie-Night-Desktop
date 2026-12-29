@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { FaStar } from "react-icons/fa";
 import AppImage from "@/components/ui/AppImage";
-import { posterUrl } from "@/constant/main";
-import type { MovieSummary } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { MovieSummary } from "@/types";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { encodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
@@ -26,7 +26,7 @@ export default function MovieMiniCard({ movies, limit }: Props) {
         const title = isTv ? item.name : item.title || item.original_title;
         const fallbackAvatar = generateMovieAvatar(title || "Unknown");
         const imageSrc = item.poster_path
-          ? posterUrl + item.poster_path
+          ? imageUrl(item.poster_path, "w500")!
           : fallbackAvatar;
 
         const year = (item.release_date || item.first_air_date || "").split(

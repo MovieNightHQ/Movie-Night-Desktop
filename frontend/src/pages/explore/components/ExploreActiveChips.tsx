@@ -1,5 +1,5 @@
 import { FaFilter, FaRotateLeft, FaXmark } from "react-icons/fa6";
-import { GENRE_MAP, LANGUAGES, REGIONS, SORT_OPTIONS } from "@/constant/main";
+import { GENRE_MAP, LANGUAGES, REGIONS, SORT_OPTIONS } from "@/constants";
 
 interface ExploreActiveChipsProps {
   selectedGenres: number[];

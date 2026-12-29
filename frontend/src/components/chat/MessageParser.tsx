@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTMDB } from "@movienighthq/tmdb/react";
 import ChatMovieCard from "@/components/chat/ChatMovieCard";
-import type { Movie } from "@/constant/types";
+import type { Movie } from "@/types";
 
 interface MessageParserProps {
   content: string;

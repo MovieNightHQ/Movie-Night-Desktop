@@ -1,6 +1,6 @@
 import MovieCard from "@/components/cards/MovieCard";
 import { MovieCardSkeleton } from "@/components/Skeleton/Skeleton";
-import type { Movie } from "@/constant/types";
+import type { Movie } from "@/types";
 
 interface MediaGridProps {
   items: Movie[];

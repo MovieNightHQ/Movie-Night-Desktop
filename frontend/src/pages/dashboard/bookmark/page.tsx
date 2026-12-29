@@ -9,7 +9,7 @@ import {
   FaTimes,
 } from "react-icons/fa";
 import DashboardMovieCard from "@/components/cards/DashboardMovieCard";
-import { STATUS } from "@/constant/main";
+import { STATUS } from "@/constants";
 import { useUserBookmarks } from "@/hooks/useDashboardData";
 import { routes } from "@/lib/routes";
 

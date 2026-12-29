@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Message } from "@/constant/types";
+import type { Message } from "@/types";
 import type { ChatContent } from "@/services/nightGuideService";
 
 export type NightGuideMode = "movienight" | "custom";

@@ -1,4 +1,4 @@
-import type { BookmarkData } from "@/constant/types";
+import type { BookmarkData } from "@/types";
 import { movieNightSupabase } from "@/lib/movienightSupabase";
 
 export const fetchStatusCount = () =>

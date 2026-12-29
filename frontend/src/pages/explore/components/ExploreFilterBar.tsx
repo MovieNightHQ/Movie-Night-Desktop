@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FaCheck, FaRotateLeft, FaStar } from "react-icons/fa6";
 import { HiOutlineChevronDown } from "react-icons/hi2";
-import { GENRE_MAP, LANGUAGES, REGIONS, SORT_OPTIONS } from "@/constant/main";
+import { GENRE_MAP, LANGUAGES, REGIONS, SORT_OPTIONS } from "@/constants";
 
 type OpenMenu = "genres" | "sort" | "year" | "rating" | "locale" | null;
 

@@ -8,7 +8,7 @@ import {
   FaLock,
   FaShareAlt,
 } from "react-icons/fa";
-import type { PlaylistData } from "@/constant/types";
+import type { PlaylistData } from "@/types";
 import { routes } from "@/lib/routes";
 import { showToast } from "@/lib/toast";
 import { buildShareUrl, formatShareText } from "@/services/configService";

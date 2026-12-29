@@ -3,8 +3,8 @@ import { createPortal } from "react-dom";
 import { FaRegCommentDots, FaStar } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import AppImage from "@/components/ui/AppImage";
-import { reviewUrl } from "@/constant/main";
-import type { Review } from "@/constant/types";
+import { imageUrl } from "@movienighthq/tmdb";
+import type { Review } from "@/types";
 import formatDate from "@/lib/formatDate";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 
@@ -132,7 +132,7 @@ function getAvatarSrc(review: Review): string {
     return avatarPath.replace(/^\//, "");
   }
 
-  return `${reviewUrl}/${avatarPath}`;
+  return imageUrl(avatarPath, "w185") || generateMovieAvatar(review.author);
 }
 
 const TRUNCATE_LENGTH = 300;

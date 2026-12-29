@@ -1,5 +1,5 @@
-import { ipProviders } from "@/constant/main";
-import type { IPResponse, Provider } from "@/constant/types";
+import { ipProviders } from "@/constants";
+import type { IPResponse, Provider } from "@/types";
 
 const REGION_STORAGE_KEY = "Region";
 

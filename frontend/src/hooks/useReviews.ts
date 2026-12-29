@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTMDB } from "@movienighthq/tmdb/react";
-import type { Review } from "@/constant/types";
+import type { Review } from "@/types";
 
 interface ReviewsResponse {
   results?: Review[];

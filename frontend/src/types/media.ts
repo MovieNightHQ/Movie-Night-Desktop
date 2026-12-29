@@ -1,18 +1,3 @@
-export interface SectionData {
-  id?: number;
-  endpoint: string;
-  title: string;
-  slug?: string;
-  type?: string;
-  created_at?: string;
-}
-
-export interface SectionProps {
-  endpoint: string;
-  title: string;
-  slug?: string;
-}
-
 export interface Genre {
   id: number;
   name: string;
@@ -23,17 +8,6 @@ export interface Cast {
   name: string;
   character: string;
   profile_path: string | null;
-}
-
-export interface CastSectionProps {
-  cast: Cast[];
-  limit?: number;
-  movieId?: string;
-  navig: string;
-}
-
-export interface RatingStarsProps {
-  rating: number;
 }
 
 export interface MovieSummary {
@@ -71,22 +45,6 @@ export interface Collection {
   parts: MovieSummary[];
 }
 
-export interface Bookmark {
-  movieID: number;
-  overview: string;
-  title: string;
-  backdrop?: string;
-  poster: string;
-  type: "movie" | "tv";
-}
-
-export interface TMDBResponse<T> {
-  page: number;
-  results: T[];
-  total_pages: number;
-  total_results: number;
-}
-
 export interface MovieDetail {
   adult: boolean;
   backdrop_path: string | null;
@@ -98,12 +56,7 @@ export interface MovieDetail {
   } | null;
   budget: number;
   credits?: {
-    cast: Array<{
-      id: number;
-      name: string;
-      character: string;
-      profile_path: string | null;
-    }>;
+    cast: Cast[];
     crew: Array<{
       id: number;
       name: string;
@@ -111,10 +64,7 @@ export interface MovieDetail {
       profile_path: string | null;
     }>;
   };
-  genres: {
-    id: number;
-    name: string;
-  }[];
+  genres: Genre[];
   homepage: string | null;
   id: number;
   imdb_id: string | null;
@@ -232,12 +182,7 @@ export interface SeasonDetail extends Season {
     }>;
   };
   credits?: {
-    cast: Array<{
-      id: number;
-      name: string;
-      character: string;
-      profile_path: string | null;
-    }>;
+    cast: Cast[];
     crew: Array<{
       id: number;
       name: string;
@@ -252,12 +197,7 @@ export interface TvDetail {
   adult: boolean;
   backdrop_path: string | null;
   credits?: {
-    cast: Array<{
-      id: number;
-      name: string;
-      character: string;
-      profile_path: string | null;
-    }>;
+    cast: Cast[];
     crew: Array<{
       id: number;
       name: string;
@@ -265,10 +205,7 @@ export interface TvDetail {
       profile_path: string | null;
     }>;
   };
-  genres: {
-    id: number;
-    name: string;
-  }[];
+  genres: Genre[];
   homepage: string | null;
   id: number;
   origin_country?: string[];
@@ -318,18 +255,16 @@ export interface TvDetail {
   vote_count: number;
 }
 
-export interface ExternalIds {
-  facebook_id?: string | null;
-  imdb_id?: string | null;
-  instagram_id?: string | null;
-  tiktok_id?: string | null;
-  twitter_id?: string | null;
-  wikidata_id?: string | null;
-  youtube_id?: string | null;
-}
-
 export interface ActorDetail {
-  external_ids?: ExternalIds;
+  external_ids?: {
+    facebook_id?: string | null;
+    imdb_id?: string | null;
+    instagram_id?: string | null;
+    tiktok_id?: string | null;
+    twitter_id?: string | null;
+    wikidata_id?: string | null;
+    youtube_id?: string | null;
+  };
   id: number;
   name: string;
   biography: string;
@@ -353,91 +288,6 @@ export interface ActorDetail {
   };
 }
 
-export interface IPResponse {
-  country_code?: string;
-  countryCode?: string;
-}
-
-export interface Provider {
-  url: string;
-  parse: (d: string | IPResponse) => string | null | undefined;
-  isText?: boolean;
-}
-
-export interface StreamSource {
-  id?: number;
-  name: string;
-  movie_url?: string;
-  tv_url?: string | null;
-  priority?: number;
-  is_active?: boolean;
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface Message {
-  role: "user" | "assistant";
-  content: string;
-  timestamp: Date;
-}
-
-export interface TrailerModelProps {
-  trailerKey: string | null;
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-export interface TvSeasonCardProps {
-  season: Season;
-  seriesId: string;
-  seriesName: string;
-}
-
-export interface MovieMiniCardProps {
-  movie: MovieSummary;
-}
-
-export interface MovieCardProps {
-  movie: Movie;
-  size?: "small" | "medium" | "large" | "full";
-  onRemove?: (movieId: number) => void;
-  removing?: boolean;
-}
-
-export interface MessageParserProps {
-  content: string;
-}
-
-export interface LoadingModelProps {
-  message?: string;
-}
-
-
-export interface DiscoverParams {
-  page: number;
-  with_genres?: string;
-  "vote_average.gte"?: number;
-  primary_release_year?: string;
-  first_air_date_year?: string;
-  sort_by?: string;
-  region?: string;
-  with_original_language?: string;
-  "primary_release_date.gte"?: string;
-  "primary_release_date.lte"?: string;
-  "first_air_date.gte"?: string;
-  "first_air_date.lte"?: string;
-}
-
-export interface DashboardMovieCardProps {
-  movie_id: number;
-  title: string;
-  overview: string;
-  poster_path: string | null;
-  backdrop_path: string | null;
-  type: string;
-  status: string;
-}
-
 export interface Review {
   id: string;
   author: string;
@@ -447,37 +297,4 @@ export interface Review {
     avatar_path?: string;
     rating?: number | null;
   };
-}
-
-export interface BookmarkData {
-  status: string;
-  created_at: string;
-  movies: {
-    movie_id: number;
-    title: string;
-    overview: string;
-    poster_path: string | null;
-    backdrop_path: string | null;
-    type: string;
-  } | null;
-}
-export type Visibility = "private" | "public" | "unlisted";
-
-export type Playlist = {
-  id: string;
-  name: string;
-  description?: string;
-  visibility: Visibility;
-  playlist_items?: { movie_id: number }[];
-};
-export interface PlaylistData {
-  id: string;
-  user_id: string;
-  name: string;
-  description: string;
-  visibility: "public" | "private" | "unlisted";
-  slug: string;
-  share_token: string;
-  created_at: string;
-  updated_at: string;
 }

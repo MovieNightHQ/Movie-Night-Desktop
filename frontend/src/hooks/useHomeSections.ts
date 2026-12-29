@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getSections } from "@/services/sectionsService";
-import { MAINSECTIONS, regions } from "@/constant/main";
-import type { SectionData } from "@/constant/types";
+import { MAINSECTIONS, regions } from "@/constants";
+import type { SectionData } from "@/types";
 import { getRegion } from "@/lib/getRegion";
 
 function formatSections(
