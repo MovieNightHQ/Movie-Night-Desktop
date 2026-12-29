@@ -37,6 +37,8 @@ export default function MoviePlayerPage() {
   return (
     <StreamPlayerLayout
       title={movie.title || "Unknown Content"}
+      tmdbId={id}
+      mediaType="movie"
       backLabel="Back to details"
       embedUrl={embedUrl}
       sources={sources}

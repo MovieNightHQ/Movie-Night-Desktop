@@ -7,6 +7,7 @@ import http.server
 import logging
 import mimetypes
 import os
+import re
 import socket
 import socketserver
 import subprocess
@@ -37,6 +38,13 @@ from movienight.config import (
     is_dev_mode_env,
 )
 from movienight.dev_server import start_vite_dev_server, stop_vite_dev_server
+from movienight.hls_downloader import (
+    DownloadManager,
+    download_subtitle_file,
+    downloads_dir,
+    inspect_m3u8,
+    search_opensubtitles,
+)
 
 for _ext, _mime in (
     (".js", "application/javascript"),
@@ -61,7 +69,6 @@ def setup_logging() -> None:
         format="%(asctime)s [%(levelname)s] %(message)s",
         force=True,
     )
-    logging.getLogger().addHandler(logging.StreamHandler(sys.stdout))
 
 
 def get_free_port() -> int:
@@ -293,9 +300,147 @@ class DesktopApi:
         self._window: Any = None
         self._fullscreen = False
         self._dev_mode = dev_mode
+        self._streams_lock = threading.Lock()
+        self._detected_streams: list[dict[str, str]] = []
+        self._downloads = DownloadManager()
 
     def attach(self, window: Any) -> None:
         self._window = window
+
+    def record_detected_stream(
+        self,
+        url: str,
+        referer: str = "",
+        user_agent: str = "",
+        content_type: str = "",
+        cookie: str = "",
+        origin: str = "",
+    ) -> None:
+        if not url or not url.startswith(("http://", "https://")):
+            return
+        if is_ad_url(url):
+            return
+        with self._streams_lock:
+            self._detected_streams = [
+                item for item in self._detected_streams if item["url"] != url
+            ]
+            self._detected_streams.insert(
+                0,
+                {
+                    "url": url,
+                    "referer": referer,
+                    "user_agent": user_agent,
+                    "cookie": cookie,
+                    "origin": origin,
+                    "content_type": content_type,
+                },
+            )
+            self._detected_streams = self._detected_streams[:15]
+
+    def get_detected_streams(self) -> list[dict[str, str]]:
+        with self._streams_lock:
+            return list(self._detected_streams)
+
+    def clear_detected_streams(self) -> None:
+        with self._streams_lock:
+            self._detected_streams.clear()
+
+    def _lookup_stream_headers(self, url: str) -> dict[str, str]:
+        with self._streams_lock:
+            for item in self._detected_streams:
+                if item["url"] == url:
+                    return item
+        return {}
+
+    def get_stream_variants(
+        self,
+        url: str,
+        referer: str = "",
+        user_agent: str = "",
+        cookie: str = "",
+        origin: str = "",
+    ) -> dict[str, Any]:
+        try:
+            saved = self._lookup_stream_headers(url)
+            return inspect_m3u8(
+                url,
+                referer or saved.get("referer", ""),
+                user_agent or saved.get("user_agent", ""),
+                cookie or saved.get("cookie", ""),
+                origin or saved.get("origin", ""),
+            )
+        except Exception as exc:
+            logging.warning("inspect_m3u8 failed for %s: %s", url, exc)
+            return {"type": "error", "error": str(exc), "variants": []}
+
+    def start_stream_download(
+        self,
+        url: str,
+        title: str,
+        referer: str = "",
+        user_agent: str = "",
+        cookie: str = "",
+        origin: str = "",
+    ) -> dict[str, Any]:
+        saved = self._lookup_stream_headers(url)
+        return self._downloads.start(
+            url,
+            title,
+            referer or saved.get("referer", ""),
+            user_agent or saved.get("user_agent", ""),
+            cookie or saved.get("cookie", ""),
+            origin or saved.get("origin", ""),
+        )
+
+    def get_download_status(self, job_id: str) -> dict[str, Any]:
+        return self._downloads.status(job_id)
+
+    def list_downloads(self) -> list[dict[str, Any]]:
+        return self._downloads.list_jobs()
+
+    def remove_download(self, job_id: str) -> dict[str, Any]:
+        return self._downloads.remove_job(job_id)
+
+    def pause_download(self, job_id: str) -> dict[str, Any]:
+        return self._downloads.pause(job_id)
+
+    def resume_download(self, job_id: str) -> dict[str, Any]:
+        return self._downloads.resume(job_id)
+
+    def cancel_download(self, job_id: str) -> dict[str, Any]:
+        return self._downloads.cancel(job_id)
+
+    def search_subtitles(
+        self,
+        imdb_id: str,
+        media_type: str = "movie",
+        season: int | None = None,
+        episode: int | None = None,
+    ) -> dict[str, Any]:
+        try:
+            return search_opensubtitles(imdb_id, media_type, season, episode)
+        except Exception as exc:
+            logging.warning("search_subtitles failed for %s: %s", imdb_id, exc)
+            return {"subtitles": [], "error": str(exc)}
+
+    def download_subtitle(
+        self, url: str, title: str, lang: str = "en"
+    ) -> dict[str, Any]:
+        try:
+            return download_subtitle_file(url, title, lang)
+        except Exception as exc:
+            logging.warning("download_subtitle failed: %s", exc)
+            return {"success": False, "error": str(exc)}
+
+    def open_downloads_folder(self) -> None:
+        folder = str(downloads_dir())
+        try:
+            if os.name == "nt":
+                os.startfile(folder)  # type: ignore[attr-defined]
+            else:
+                webbrowser.open(f"file://{folder}")
+        except Exception:
+            logging.exception("Failed to open downloads folder")
 
     def open_external(self, url: str) -> None:
         if not isinstance(url, str):
@@ -356,27 +501,147 @@ class DesktopApi:
         }
 
 
+def _run_on_ui_thread(window: Any, fn: Any) -> None:
+    native = getattr(window, "native", None)
+    if native is None:
+        return
+    try:
+        if getattr(native, "InvokeRequired", False):
+            from System import Action  # type: ignore[import-not-found]
+
+            native.Invoke(Action(fn))
+            return
+    except Exception:
+        logging.warning("UI thread Invoke failed, running directly", exc_info=True)
+    fn()
+
+
 def attach_webview2_ad_shield(window: Any) -> None:
     """Block popups/new windows at the Edge WebView2 layer, even inside iframes."""
     if getattr(window, "_ad_shield_attached", False):
         return
-    try:
-        native = getattr(window, "native", None)
-        webview_ctrl = getattr(native, "webview", None) if native else None
-        core = getattr(webview_ctrl, "CoreWebView2", None) if webview_ctrl else None
-        if core is None:
+
+    def _attach() -> None:
+        if getattr(window, "_ad_shield_attached", False):
             return
+        try:
+            native = getattr(window, "native", None)
+            webview_ctrl = getattr(native, "webview", None) if native else None
+            core = getattr(webview_ctrl, "CoreWebView2", None) if webview_ctrl else None
+            if core is None:
+                logging.warning("WebView2 CoreWebView2 not ready for ad shield")
+                return
 
-        def _on_new_window_requested(sender: Any, args: Any) -> None:  # noqa: ARG001
-            uri = str(getattr(args, "Uri", "") or "")
-            logging.info("Blocked popup window: %s", uri)
-            args.Handled = True
+            def _on_new_window_requested(sender: Any, args: Any) -> None:  # noqa: ARG001
+                uri = str(getattr(args, "Uri", "") or "")
+                logging.info("Blocked popup window: %s", uri)
+                args.Handled = True
 
-        core.NewWindowRequested += _on_new_window_requested
-        window._ad_shield_attached = True
-        logging.info("WebView2 NewWindowRequested popup blocker attached")
+            core.NewWindowRequested += _on_new_window_requested
+            window._ad_shield_attached = True
+            logging.info("WebView2 NewWindowRequested popup blocker attached")
+        except Exception:
+            logging.warning("WebView2 native popup blocker unavailable", exc_info=True)
+
+    _run_on_ui_thread(window, _attach)
+
+
+def _header_value(headers: Any, name: str) -> str:
+    if headers is None:
+        return ""
+    try:
+        if headers.Contains(name):
+            return str(headers.GetHeader(name) or "")
     except Exception:
-        logging.debug("WebView2 native popup blocker unavailable", exc_info=True)
+        pass
+    return ""
+
+
+_SEGMENT_URL_RE = re.compile(
+    r"\.(ts|m4s|m4a|aac|key|vtt|srt|ass|png|jpe?g|webp|gif|svg|css|js|woff2?)(\?|#|$)"
+    r"|/(init\.mp4|seg[-_]?\d+|chunk[-_]?\d+|fragment)",
+    re.IGNORECASE,
+)
+_M3U8_URL_RE = re.compile(r"\.m3u8(\?|#|$)", re.IGNORECASE)
+_MP4_URL_RE = re.compile(r"\.(mp4|webm|mkv|mov)(\?|#|$)", re.IGNORECASE)
+_M3U8_MIMES = {
+    "application/vnd.apple.mpegurl",
+    "application/x-mpegurl",
+    "audio/mpegurl",
+    "audio/x-mpegurl",
+}
+
+
+def attach_webview2_stream_sniffer(window: Any, api: DesktopApi) -> None:
+    """Capture .m3u8 / .mp4 stream URLs loaded inside the player or its iframes."""
+    if getattr(window, "_stream_sniffer_attached", False):
+        return
+
+    def _attach() -> None:
+        if getattr(window, "_stream_sniffer_attached", False):
+            return
+        try:
+            native = getattr(window, "native", None)
+            webview_ctrl = getattr(native, "webview", None) if native else None
+            core = getattr(webview_ctrl, "CoreWebView2", None) if webview_ctrl else None
+            if core is None:
+                logging.warning("WebView2 CoreWebView2 not ready for stream sniffer")
+                return
+
+            def _on_response_received(sender: Any, args: Any) -> None:  # noqa: ARG001
+                try:
+                    req = getattr(args, "Request", None)
+                    resp = getattr(args, "Response", None)
+                    if req is None:
+                        return
+                    uri = str(getattr(req, "Uri", "") or "")
+                    if not uri or _SEGMENT_URL_RE.search(uri):
+                        return
+
+                    req_headers = getattr(req, "Headers", None)
+                    resp_headers = getattr(resp, "Headers", None) if resp else None
+                    raw_ct = _header_value(resp_headers, "Content-Type")
+                    ct = raw_ct.split(";", 1)[0].strip().lower()
+
+                    if ct == "video/mp2t":
+                        return
+
+                    is_hls = ct in _M3U8_MIMES or bool(_M3U8_URL_RE.search(uri)) or "mpegurl" in ct
+                    is_mp4 = False
+                    if not is_hls and (ct.startswith("video/") or bool(_MP4_URL_RE.search(uri))):
+                        cl_str = _header_value(resp_headers, "Content-Length")
+                        cl = int(cl_str) if cl_str.isdigit() else 0
+                        if cl > 0 and cl < 1_500_000:
+                            return
+                        if not _MP4_URL_RE.search(uri) and "/proxy?" in uri.lower():
+                            return
+                        is_mp4 = True
+
+                    if not (is_hls or is_mp4):
+                        return
+
+                    referer = _header_value(req_headers, "Referer")
+                    user_agent = _header_value(req_headers, "User-Agent")
+                    cookie = _header_value(req_headers, "Cookie")
+                    origin = _header_value(req_headers, "Origin")
+                    api.record_detected_stream(
+                        url=uri,
+                        referer=referer,
+                        user_agent=user_agent,
+                        content_type="hls" if is_hls else "mp4",
+                        cookie=cookie,
+                        origin=origin,
+                    )
+                except Exception:
+                    pass
+
+            core.WebResourceResponseReceived += _on_response_received
+            window._stream_sniffer_attached = True
+            logging.info("WebView2 WebResourceResponseReceived stream sniffer attached")
+        except Exception:
+            logging.warning("WebView2 stream sniffer unavailable", exc_info=True)
+
+    _run_on_ui_thread(window, _attach)
 
 
 def inject_desktop_js(window: Any) -> None:
@@ -386,9 +651,10 @@ def inject_desktop_js(window: Any) -> None:
         logging.exception("Failed to inject desktop shortcuts")
 
 
-def on_loaded(window: Any) -> None:
+def on_loaded(window: Any, api: DesktopApi) -> None:
     logging.info("Window loaded: %s", window.get_current_url())
     attach_webview2_ad_shield(window)
+    attach_webview2_stream_sniffer(window, api)
     inject_desktop_js(window)
 
 
@@ -470,7 +736,11 @@ def main(argv: list[str] | None = None) -> None:
         zoomable=True,
     )
     api.attach(window)
-    window.events.loaded += lambda: on_loaded(window)
+    window.events.shown += lambda: (
+        attach_webview2_ad_shield(window),
+        attach_webview2_stream_sniffer(window, api),
+    )
+    window.events.loaded += lambda: on_loaded(window, api)
 
     start_kwargs: dict[str, Any] = {
         "debug": dev_mode,

@@ -37,5 +37,6 @@ export const routes = {
   playlist: (id: string) => `/playlist/${id}`,
   playlistShare: (token: string) => `/playlist/share/${token}`,
   nightguide: () => "/nightguide",
+  downloads: () => "/downloads",
   about: () => "/about",
 };

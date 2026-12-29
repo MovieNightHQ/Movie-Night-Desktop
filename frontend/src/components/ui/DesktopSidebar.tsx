@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   LuClapperboard,
   LuCompass,
+  LuDownload,
   LuListVideo,
   LuSparkles,
   LuInfo,
@@ -13,6 +14,7 @@ import { categories } from "@/constant/main";
 import AppImage from "./AppImage";
 import DesktopHeader from "./DesktopHeader";
 import DesktopTrayControls from "./DesktopTrayControls";
+import { useDownloadStore } from "@/store/useDownloadStore";
 import { useUserStore } from "@/store/useUserStore";
 import { usePreferencesStore } from "@/store/usePreferencesStore";
 import { useAppConfigStore } from "@/store/useAppConfigStore";
@@ -52,6 +54,13 @@ export default function DesktopSidebar({
     (state) => state.setSidebarCollapsed,
   );
   const features = useAppConfigStore((state) => state.config.features);
+  const downloadJobs = useDownloadStore((state) => state.jobs);
+  const activeDownloads = downloadJobs.filter(
+    (j) =>
+      j.status === "starting" ||
+      j.status === "downloading" ||
+      j.status === "merging",
+  );
 
   const accountHref = userName ? "/dashboard" : "/account/login";
   const accountActive =
@@ -72,6 +81,7 @@ export default function DesktopSidebar({
       icon: LuSparkles,
       enabled: features.nightGuide,
     },
+    { label: "Downloads", href: "/downloads", icon: LuDownload, enabled: true },
     { label: "About", href: "/about", icon: LuInfo, enabled: true },
   ].filter((item) => item.enabled);
 
@@ -157,7 +167,21 @@ export default function DesktopSidebar({
                     }
                     style={isActive ? { color: "var(--accent-color)" } : undefined}
                   />
-                  {!collapsed && <span>{item.label}</span>}
+                  {!collapsed && (
+                    <span className="flex-1 truncate">{item.label}</span>
+                  )}
+                  {item.href === "/downloads" && activeDownloads.length > 0 && (
+                    <span
+                      className={`${
+                        collapsed
+                          ? "absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[9px]"
+                          : "px-1.5 py-0.5 text-[10px]"
+                      } flex items-center justify-center rounded-full font-bold text-white`}
+                      style={{ backgroundColor: "var(--accent-color)" }}
+                    >
+                      {activeDownloads.length}
+                    </span>
+                  )}
                   <NavTooltip label={item.label} show={collapsed} />
                 </Link>
               );
