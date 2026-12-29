@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createMovieNightSupabase } from "@movienighthq/supabase";
 
 const supabaseUrl =
   import.meta.env.VITE_SUPABASE_URL ||
@@ -9,10 +9,7 @@ const supabaseKey =
   import.meta.env.NEXT_PUBLIC_SUPABASE_KEY ||
   "";
 
-export const supabaseClient = createClient(supabaseUrl, supabaseKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-  },
+export const movieNightSupabase = createMovieNightSupabase({
+  url: supabaseUrl,
+  key: supabaseKey,
 });
