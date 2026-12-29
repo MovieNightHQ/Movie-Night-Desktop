@@ -19,8 +19,8 @@ export default function MoviePlayerPage() {
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!selectedUrl && sources.length > 0 && sources[0].full_url) {
-      setSelectedUrl(sources[0].full_url);
+    if (!selectedUrl && sources.length > 0 && sources[0].movie_url) {
+      setSelectedUrl(sources[0].movie_url);
     }
   }, [sources, selectedUrl]);
 
@@ -32,7 +32,11 @@ export default function MoviePlayerPage() {
     return <NotFoundMessage message="Content not found" />;
   }
 
-  const embedUrl = selectedUrl ? `${selectedUrl}${id}` : null;
+  const embedUrl = selectedUrl
+    ? selectedUrl.includes("{id}")
+      ? selectedUrl.replace(/{id}/g, id)
+      : `${selectedUrl}${id}`
+    : null;
 
   return (
     <StreamPlayerLayout
@@ -44,10 +48,10 @@ export default function MoviePlayerPage() {
       sources={sources}
       streamsLoading={streamsLoading}
       isSourceActive={(source) =>
-        Boolean(source.full_url && selectedUrl === source.full_url)
+        Boolean(source.movie_url && selectedUrl === source.movie_url)
       }
       onSelectSource={(source) => {
-        if (source.full_url) setSelectedUrl(source.full_url);
+        if (source.movie_url) setSelectedUrl(source.movie_url);
       }}
     />
   );

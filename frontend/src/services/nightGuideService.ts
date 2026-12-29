@@ -1,4 +1,4 @@
-import { supabaseClient } from "@/lib/supabase";
+import { movieNightSupabase } from "@/lib/movienightSupabase";
 
 export interface ChatContent {
   role: "user" | "model";
@@ -72,31 +72,16 @@ async function askViaEdgeFunction(
     let data: { text?: string; error?: string } | null = null;
 
     if (hasSupabaseEnv) {
-      const result = await supabaseClient.functions.invoke<{
-        text?: string;
-        error?: string;
-      }>(EDGE_FUNCTION_NAME, {
-        body: {
-          prompt,
-          history: historyToUse,
-        },
-      });
+      const result = await movieNightSupabase.nightGuide.invokeNightGuideEdge(
+        prompt,
+        historyToUse,
+        EDGE_FUNCTION_NAME,
+      );
 
-      if (result.error) {
-        let serverErrorMsg = "";
-        const errCtx = (result.error as { context?: Response }).context;
-        if (errCtx && typeof errCtx.json === "function") {
-          try {
-            const errBody = (await errCtx.json()) as { error?: string };
-            if (errBody?.error) serverErrorMsg = errBody.error;
-          } catch {
-            // ignore non-JSON error context
-          }
-        }
-        console.error("[NightGuide Edge Error]:", result.error);
+      if (result.errorMessage || (!result.data && result.errorMessage !== undefined)) {
         return {
           text:
-            serverErrorMsg ||
+            result.errorMessage ||
             "⚠️ MovieNight AI service is currently unavailable. You can switch to your own Gemini API key in NightGuide Settings.",
           newHistory: historyToUse,
         };

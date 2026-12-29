@@ -367,10 +367,12 @@ export interface Provider {
 export interface StreamSource {
   id?: number;
   name: string;
-  full_url?: string;
-  full_url_tv?: string;
+  movie_url?: string;
+  tv_url?: string | null;
+  priority?: number;
   is_active?: boolean;
-  added_at?: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface Message {

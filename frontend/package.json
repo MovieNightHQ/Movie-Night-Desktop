@@ -12,8 +12,8 @@
   "dependencies": {
     "@dicebear/collection": "^9.4.3",
     "@dicebear/core": "^9.4.3",
+    "@movienighthq/supabase": "github:MovieNightHQ/MovieNight-supabase-SDK",
     "@movienighthq/tmdb": "^0.1.1",
-    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.10",
     "hashids": "^2.3.0",

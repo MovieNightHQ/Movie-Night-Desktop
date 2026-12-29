@@ -51,8 +51,8 @@ export default function TvPlayerPage() {
   const { season: seasonDetails } = useTvSeasonDetails(id, currentSeason);
 
   useEffect(() => {
-    if (!activeSource && sources.length > 0 && sources[0].full_url_tv) {
-      setActiveSource(sources[0].full_url_tv);
+    if (!activeSource && sources.length > 0 && sources[0].tv_url) {
+      setActiveSource(sources[0].tv_url);
     }
   }, [sources, activeSource]);
 
@@ -110,9 +110,9 @@ export default function TvPlayerPage() {
       sources={sources}
       streamsLoading={streamsLoading}
       isSourceActive={(source) =>
-        Boolean(source.full_url_tv && activeSource === source.full_url_tv)
+        Boolean(source.tv_url && activeSource === source.tv_url)
       }
-      onSelectSource={(source) => setActiveSource(source.full_url_tv || null)}
+      onSelectSource={(source) => setActiveSource(source.tv_url || null)}
       headerActions={
         <div ref={menusRef} className="flex flex-wrap items-center gap-2 shrink-0">
           {episodeCount > 1 && (
