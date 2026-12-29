@@ -227,6 +227,10 @@ export interface TvDetail {
   first_air_date: string;
   number_of_seasons: number;
   number_of_episodes: number;
+  episode_run_time?: number[];
+  last_episode_to_air?: {
+    runtime?: number | null;
+  } | null;
   status: string;
   tagline: string | null;
   name: string;

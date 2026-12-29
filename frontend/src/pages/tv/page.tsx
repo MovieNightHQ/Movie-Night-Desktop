@@ -18,7 +18,7 @@ import NotFoundMessage from "@/components/ui/NotFoundMessage";
 import ShareButton from "@/components/ui/ShareButton";
 import { imageUrl } from "@movienighthq/tmdb";
 import { useTvDetails } from "@/hooks/useTvDetails";
-import formatDate from "@/lib/formatDate";
+import formatDate, { isTitleReleased } from "@/lib/formatDate";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { decodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
@@ -53,7 +53,15 @@ export default function TvPage() {
 
   const firstSeason =
     data.seasons?.find((s) => s.season_number > 0) || data.seasons?.[0];
-  const watchHref = firstSeason
+  const hasTvRuntime =
+    (data.episode_run_time?.some((r) => r > 0) ?? false) ||
+    Boolean(data.last_episode_to_air?.runtime && data.last_episode_to_air.runtime > 0);
+  const isAvailable = Boolean(
+    firstSeason &&
+      isTitleReleased(data.first_air_date) &&
+      hasTvRuntime,
+  );
+  const watchHref = isAvailable && firstSeason
     ? routes.tvPlayer(encodedId, firstSeason.season_number, 1)
     : null;
 

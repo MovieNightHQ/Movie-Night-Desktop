@@ -17,7 +17,7 @@ import NotFoundMessage from "@/components/ui/NotFoundMessage";
 import ShareButton from "@/components/ui/ShareButton";
 import { imageUrl } from "@movienighthq/tmdb";
 import { useMovieDetails } from "@/hooks/useMovieDetails";
-import formatDate from "@/lib/formatDate";
+import formatDate, { isTitleReleased } from "@/lib/formatDate";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { decodeId } from "@/lib/hash";
 import { routes } from "@/lib/routes";
@@ -45,7 +45,11 @@ export default function MoviePage() {
     ? imageUrl(data.poster_path, "w500")!
     : fallbackPoster;
 
-  const isAvailable = Boolean(data.runtime && data.runtime > 0);
+  const isAvailable = Boolean(
+    data.runtime &&
+      data.runtime > 0 &&
+      isTitleReleased(data.release_date),
+  );
   const watchHref = routes.moviePlayer(encodedId);
   const trailerKey =
     data.videos?.results?.find(
@@ -141,20 +145,15 @@ export default function MoviePage() {
               </p>
 
               <div className="flex flex-wrap gap-3 justify-center lg:justify-start items-center pt-1">
-                {features.watchPlayer &&
-                  (isAvailable ? (
-                    <Link
-                      to={watchHref}
-                      className="inline-flex h-11 items-center gap-2 px-6 bg-white text-black text-sm font-bold rounded-xl hover:bg-neutral-200 transition-colors shadow-lg"
-                    >
-                      <FaPlay size={14} />
-                      Watch now
-                    </Link>
-                  ) : (
-                    <span className="inline-flex h-11 items-center gap-2 px-6 bg-white/10 text-neutral-300 text-sm font-semibold rounded-xl border border-white/15 backdrop-blur-md">
-                      Coming soon
-                    </span>
-                  ))}
+                {features.watchPlayer && isAvailable && (
+                  <Link
+                    to={watchHref}
+                    className="inline-flex h-11 items-center gap-2 px-6 bg-white text-black text-sm font-bold rounded-xl hover:bg-neutral-200 transition-colors shadow-lg"
+                  >
+                    <FaPlay size={14} />
+                    Watch now
+                  </Link>
+                )}
 
                 <TrailerButtonModel trailerKey={trailerKey} />
 
