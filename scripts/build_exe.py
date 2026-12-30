@@ -103,6 +103,38 @@ def build_exe(onefile: bool) -> Path:
             str(BUILD),
             "--paths",
             str(ROOT / "src"),
+            "--collect-all",
+            "curl_cffi",
+            "--collect-data",
+            "certifi",
+            "--hidden-import",
+            "movienight.config",
+            "--hidden-import",
+            "movienight.dev_server",
+            "--hidden-import",
+            "movienight.hls_downloader",
+            "--exclude-module",
+            "PySide6",
+            "--exclude-module",
+            "shiboken6",
+            "--exclude-module",
+            "PyQt5",
+            "--exclude-module",
+            "PyQt6",
+            "--exclude-module",
+            "qtpy",
+            "--exclude-module",
+            "tkinter",
+            "--exclude-module",
+            "numpy",
+            "--exclude-module",
+            "scipy",
+            "--exclude-module",
+            "matplotlib",
+            "--exclude-module",
+            "PIL",
+            "--exclude-module",
+            "cefpython3",
             "--add-data",
             f"{FRONTEND_DIST}{sep}dist",
             str(ENTRY_FILE),
@@ -175,11 +207,21 @@ def build_inno_installer() -> Path | None:
 
     print(f"\nCompiling Inno Setup Installer using {iscc} ...")
     run([str(iscc), str(INNO_FILE)], cwd=ROOT)
-    installer_out = DIST / "installer" / "MovieNight_Desktop_Setup_v0.1.0.exe"
-    if installer_out.is_file():
+    installer_out = next(
+        (DIST / "installer").glob("MovieNight_Desktop_Setup_v*.exe"), None
+    )
+    if installer_out and installer_out.is_file():
         print(f"\nInstaller generated successfully: {installer_out}")
         return installer_out
     return None
+
+
+def run_tests() -> None:
+    print("\nRunning Python & Frontend test suites...")
+    run([sys.executable, "-m", "pytest", "-v"], cwd=ROOT)
+    npm = shutil.which("npm.cmd") or shutil.which("npm")
+    if npm and (FRONTEND_DIR / "package.json").exists():
+        run([npm, "run", "test"], cwd=FRONTEND_DIR)
 
 
 def main() -> None:
@@ -202,9 +244,16 @@ def main() -> None:
         action="store_true",
         help="Compile Inno Setup installer (.exe setup) after building the app",
     )
+    parser.add_argument(
+        "--with-tests",
+        action="store_true",
+        help="Run pytest and Vitest before building the executable",
+    )
     args = parser.parse_args()
 
     ensure_deps()
+    if args.with_tests:
+        run_tests()
     build_frontend(skip_frontend_build=args.skip_frontend_build)
     ensure_icon()
     exe = build_exe(onefile=args.onefile)

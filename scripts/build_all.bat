@@ -79,7 +79,7 @@ if "!BUILD_MODE!"=="1" (
   echo ======================================================================
   echo   [SUCCESS] Executable & Installer built cleanly!
   echo   Executable: dist\MovieNight.exe
-  echo   Installer:  dist\installer\MovieNight_Desktop_Setup_v0.1.0.exe
+  echo   Installer:  dist\installer\MovieNight_Desktop_Setup_v0.2.0.exe
   echo ======================================================================
 ) else (
   echo Skipping Python compilation.
