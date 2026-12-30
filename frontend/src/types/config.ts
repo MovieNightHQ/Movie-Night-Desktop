@@ -27,6 +27,7 @@ export interface FeaturesConfig {
   auth: boolean;
   playlists: boolean;
   bookmarks: boolean;
+  downloads: boolean;
   [key: string]: boolean;
 }
 

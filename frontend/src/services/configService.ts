@@ -55,6 +55,7 @@ export const DEFAULT_APP_CONFIG: DesktopRemoteConfig = {
     auth: true,
     playlists: true,
     bookmarks: true,
+    downloads: false,
   },
   share: {
     movie:

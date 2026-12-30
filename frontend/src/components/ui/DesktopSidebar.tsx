@@ -81,7 +81,12 @@ export default function DesktopSidebar({
       icon: LuSparkles,
       enabled: features.nightGuide,
     },
-    { label: "Downloads", href: "/downloads", icon: LuDownload, enabled: true },
+    {
+      label: "Downloads",
+      href: "/downloads",
+      icon: LuDownload,
+      enabled: features.downloads,
+    },
     { label: "About", href: "/about", icon: LuInfo, enabled: true },
   ].filter((item) => item.enabled);
 

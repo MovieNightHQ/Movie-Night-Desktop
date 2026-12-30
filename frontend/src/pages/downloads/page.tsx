@@ -1,3 +1,4 @@
+import { Navigate } from "react-router-dom";
 import {
   FaCheckCircle,
   FaDownload,
@@ -8,6 +9,7 @@ import {
   FaTimes,
   FaTrash,
 } from "react-icons/fa";
+import { useAppConfigStore } from "@/store/useAppConfigStore";
 import {
   formatBytes,
   formatSpeed,
@@ -15,6 +17,9 @@ import {
 } from "@/store/useDownloadStore";
 
 export default function DownloadsPage() {
+  const downloadsEnabled = useAppConfigStore(
+    (state) => state.config.features.downloads,
+  );
   const jobs = useDownloadStore((state) => state.jobs);
   const pauseDownload = useDownloadStore((state) => state.pauseDownload);
   const resumeDownload = useDownloadStore((state) => state.resumeDownload);
@@ -35,6 +40,10 @@ export default function DownloadsPage() {
       j.status === "error" ||
       j.status === "cancelled",
   );
+
+  if (!downloadsEnabled) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="relative min-h-full w-full bg-black text-white px-8 md:px-12 pt-11 pb-12">
