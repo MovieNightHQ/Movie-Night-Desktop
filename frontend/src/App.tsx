@@ -1,8 +1,9 @@
 import { lazy, Suspense, useState } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TMDBProvider } from "@movienighthq/tmdb/react";
 import Layout from "@/components/layout/Layout";
+import { triggerConnectivityCheck } from "@/hooks/useOnlineStatus";
 import { tmdbClient } from "@/lib/tmdbClient";
 
 const Home = lazy(() => import("@/pages/Home/home"));
@@ -95,6 +96,11 @@ export default function App() {
   const [queryClient] = useState(
     () =>
       new QueryClient({
+        queryCache: new QueryCache({
+          onError: () => {
+            triggerConnectivityCheck();
+          },
+        }),
         defaultOptions: {
           queries: {
             retry: 1,

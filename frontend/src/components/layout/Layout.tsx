@@ -1,5 +1,6 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { SkeletonTheme } from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import ToastProvider from "@/components/ui/ToastProvider";
@@ -9,11 +10,13 @@ import DesktopTopbar from "@/components/ui/DesktopTopbar";
 import ForceUpdateScreen from "@/components/ui/ForceUpdateScreen";
 import KeyboardShortcutsModal from "@/components/ui/KeyboardShortcutsModal";
 import MaintenanceScreen from "@/components/ui/MaintenanceScreen";
+import OfflineScreen from "@/components/ui/OfflineScreen";
 import QuickSearchModal from "@/components/ui/QuickSearchModal";
 import SplashScreen from "@/components/ui/SplashScreen";
 import { useAccentThemeSync } from "@/hooks/useAccentThemeSync";
 import { useDownloadPoller } from "@/hooks/useDownloadPoller";
 import { useMaintenanceStatus } from "@/hooks/useMaintenanceStatus";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useGlobalHotkeys } from "@/hooks/useGlobalHotkeys";
 import { useAppConfigStore } from "@/store/useAppConfigStore";
 import { scrollMainToTop } from "@/lib/scroll";
@@ -27,7 +30,22 @@ export default function Layout() {
     scrollMainToTop("auto");
   }, [pathname, search]);
 
+  const queryClient = useQueryClient();
+  const { isOnline, checkConnection } = useOnlineStatus();
+  const wasOfflineRef = useRef(false);
   const { maintenance, checkMaintenance, config } = useMaintenanceStatus();
+
+  useEffect(() => {
+    if (!isOnline) {
+      wasOfflineRef.current = true;
+      return;
+    }
+    if (wasOfflineRef.current) {
+      wasOfflineRef.current = false;
+      void checkMaintenance();
+      void queryClient.invalidateQueries();
+    }
+  }, [isOnline, checkMaintenance, queryClient]);
   const updateRequired = useAppConfigStore((state) => state.updateRequired);
   useAccentThemeSync();
   useDownloadPoller();
@@ -39,6 +57,7 @@ export default function Layout() {
   return (
     <>
       <SplashScreen />
+      {!isOnline && <OfflineScreen onRetry={checkConnection} />}
       {maintenance.isMaintenance ? (
         <MaintenanceScreen
           message={maintenance.message}
