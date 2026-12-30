@@ -59,4 +59,4 @@ In production mode, `start_local_server()` binds `ThreadedHTTPServer` to `127.0.
 ## External SDKs
 
 - **`@movienighthq/tmdb`:** Typed TMDB API client and `imageUrl(path, size)` helper.
-- **`@movienighthq/supabase`:** Reusable SDK (`MovieNightHQ/MovieNight-supabase-SDK`) encapsulating Supabase Auth, Bookmarks, Playlists, Home Sections, Watch Servers (`stream_providers`), and NightGuide Edge Function calls.
+- **`@movienighthq/supabase`:** Internal SDK encapsulating Supabase Auth, Bookmarks, Playlists, Home Sections, Watch Servers (`stream_providers`), and NightGuide Edge Function calls.
