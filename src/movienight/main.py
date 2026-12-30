@@ -105,7 +105,10 @@ class SpaStaticHandler(http.server.SimpleHTTPRequestHandler):
         logging.debug("%s - %s", self.address_string(), format % args)
 
     def end_headers(self) -> None:
-        self.send_header("Cache-Control", "no-cache")
+        if self.path.startswith("/assets/"):
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+        else:
+            self.send_header("Cache-Control", "no-cache")
         self.send_header("Access-Control-Allow-Origin", "*")
         super().end_headers()
 

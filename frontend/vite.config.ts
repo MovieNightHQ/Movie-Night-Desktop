@@ -16,4 +16,18 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (id.includes("react-router")) return "vendor-router";
+          if (id.includes("@tanstack/react-query")) return "vendor-query";
+          if (id.includes("swiper")) return "vendor-swiper";
+          if (id.includes("@dicebear")) return "vendor-dicebear";
+          if (id.includes("react-icons")) return "vendor-icons";
+        },
+      },
+    },
+  },
 });

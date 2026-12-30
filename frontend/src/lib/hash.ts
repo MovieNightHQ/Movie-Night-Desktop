@@ -12,7 +12,11 @@ export function encodeId(id: number) {
 }
 
 export function decodeId(hash: string): string | undefined {
-  const decoded = hashids.decode(hash);
-  if (decoded.length === 0) return undefined;
-  return decoded[0].toString();
+  try {
+    const decoded = hashids.decode(hash);
+    if (decoded.length === 0) return undefined;
+    return decoded[0].toString();
+  } catch {
+    return undefined;
+  }
 }

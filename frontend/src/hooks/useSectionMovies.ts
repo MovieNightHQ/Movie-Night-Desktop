@@ -21,7 +21,7 @@ function parseEndpoint(endpoint: string) {
   return { path, query };
 }
 
-export function useSectionMovies(endpoint: string) {
+export function useSectionMovies(endpoint: string, enabled = true) {
   const tmdb = useTMDB();
 
   return useQuery({
@@ -38,6 +38,7 @@ export function useSectionMovies(endpoint: string) {
       });
       return data.results ?? [];
     },
+    enabled,
     staleTime: 1000 * 60 * 10,
   });
 }

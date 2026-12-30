@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import SectionRow from "@/components/layout/SectionRow";
 import { SectionSkeleton } from "@/components/Skeleton/Skeleton";
 import type { SectionProps } from "@/types";
@@ -10,13 +11,49 @@ const SKELETON_COUNT = 3;
 function HomeSection({
   endpoint,
   title,
-}: Pick<SectionProps, "endpoint" | "title">) {
-  const { data: movies = [], isLoading } = useSectionMovies(endpoint);
+  eager = false,
+}: Pick<SectionProps, "endpoint" | "title"> & { eager?: boolean }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(eager);
 
-  if (isLoading) return <SectionSkeleton />;
+  useEffect(() => {
+    if (inView) return;
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px" },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [inView]);
+
+  const { data: movies = [], isLoading } = useSectionMovies(endpoint, inView);
+
+  if (!inView || isLoading) {
+    return (
+      <div ref={containerRef}>
+        <SectionSkeleton />
+      </div>
+    );
+  }
   if (!movies.length) return null;
 
-  return <SectionRow title={title} movies={movies} />;
+  return (
+    <div ref={containerRef}>
+      <SectionRow title={title} movies={movies} />
+    </div>
+  );
 }
 
 export default function Home() {
@@ -30,11 +67,12 @@ export default function Home() {
           ? Array.from({ length: SKELETON_COUNT }, (_, i) => (
               <SectionSkeleton key={i} />
             ))
-          : sections.map(({ endpoint, title }) => (
+          : sections.map(({ endpoint, title }, index) => (
               <HomeSection
                 key={`${endpoint}-${title}`}
                 endpoint={endpoint}
                 title={title}
+                eager={index < 2}
               />
             ))}
       </div>
