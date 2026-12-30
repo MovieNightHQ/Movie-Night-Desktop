@@ -59,8 +59,8 @@ describe("configService / compareVersions & isUpdateRequired", () => {
   it("detects forced and minimum version updates", () => {
     expect(
       isUpdateRequired({
-        min: "0.2.0",
-        latest: "0.2.0",
+        min: "0.3.0",
+        latest: "0.3.0",
         forceUpdate: false,
         downloadUrl: "",
         releaseNotes: "",
@@ -68,8 +68,8 @@ describe("configService / compareVersions & isUpdateRequired", () => {
     ).toBe(true);
     expect(
       isUpdateRequired({
-        min: "0.1.0",
-        latest: "0.1.0",
+        min: "0.2.0",
+        latest: "0.2.0",
         forceUpdate: false,
         downloadUrl: "",
         releaseNotes: "",
