@@ -13,9 +13,11 @@
   [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
   [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python)](https://python.org)
   [![Windows](https://img.shields.io/badge/Platform-Windows_10%2F11-0078D6?style=for-the-badge&logo=windows)](https://microsoft.com)
-  [![Version](https://img.shields.io/badge/Version-0.2.0-dc2626?style=for-the-badge)](pyproject.toml)
+  [![Version](https://img.shields.io/badge/Version-0.2.0-dc2626?style=for-the-badge)](CHANGELOG.md)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+  [![Discord](https://img.shields.io/badge/Discord-MovieNight_Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/rx79nZDU9)
 
-  [Screenshots](#-screenshots) • [Features](#-key-features) • [Architecture](#-technical-architecture) • [Quick Start](#-quick-start--setup) • [Testing](#-running-tests) • [Build Guide](#-building-the-executable--installer) • [Hotkeys](#-keyboard-shortcuts)
+  [Screenshots](#-screenshots) • [Ecosystem](#-movienighthq-ecosystem) • [Features](#-key-features) • [Architecture](#-technical-architecture) • [Quick Start](#-quick-start--setup) • [Build Guide](#-building-the-executable--installer) • [License](#-license)
 
 </div>
 
@@ -190,3 +192,21 @@ Outputs:
 | <kbd>Shift</kbd> + <kbd>A</kbd> | Go to **Dashboard / Account** |
 | <kbd>Shift</kbd> + <kbd>I</kbd> | Go to **About** |
 | <kbd>?</kbd> | Open Keyboard Shortcuts modal |
+
+---
+
+## 🤝 Contributing & Community
+
+Contributions, bug reports, and feature ideas are welcome!
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before submitting a pull request.
+- Join the **[MovieNight Community Discord](https://discord.gg/rx79nZDU9)** for support, movie discussions, and release updates.
+- Review release notes in [CHANGELOG.md](CHANGELOG.md).
+- Report security concerns privately via [SECURITY.md](SECURITY.md).
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+Copyright © 2026 **[MovieNightHQ](https://github.com/MovieNightHQ)**.
