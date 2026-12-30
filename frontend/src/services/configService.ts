@@ -20,7 +20,7 @@ export type {
   VersionConfig,
 };
 
-export const CURRENT_APP_VERSION = "0.1.0";
+export const CURRENT_APP_VERSION = "0.2.0";
 
 const DEFAULT_CONFIG_URL =
   "https://movienight-remote-config.pages.dev/desktop.json";
