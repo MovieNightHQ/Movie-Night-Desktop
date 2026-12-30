@@ -72,7 +72,14 @@ export type OpenSubtitleItem = {
 export type PyWebViewApi = {
   minimize?: () => Promise<void> | void
   close_window?: () => Promise<void> | void
-  toggle_fullscreen?: () => Promise<void> | void
+  toggle_fullscreen?: () => Promise<{ fullscreen: boolean } | void> | void
+  get_window_state?: () => Promise<{ fullscreen: boolean; screens: number }>
+  move_to_next_screen?: () => Promise<{
+    moved: boolean
+    screenIndex: number
+    totalScreens: number
+  }>
+  start_drag?: () => Promise<void> | void
   open_external?: (url: string) => Promise<void> | void
   app_info?: () => Promise<{ name: string; version: string; mode: string }>
   get_detected_streams?: () => Promise<DetectedStream[]>

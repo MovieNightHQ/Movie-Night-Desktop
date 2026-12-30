@@ -298,7 +298,7 @@ def is_ad_url(url: str) -> bool:
 class DesktopApi:
     def __init__(self, dev_mode: bool = False) -> None:
         self._window: Any = None
-        self._fullscreen = False
+        self._fullscreen = True
         self._dev_mode = dev_mode
         self._streams_lock = threading.Lock()
         self._detected_streams: list[dict[str, str]] = []
@@ -479,11 +479,138 @@ class DesktopApi:
             logging.exception("Failed to create desktop shortcut")
             return {"success": False, "error": str(exc)}
 
-    def toggle_fullscreen(self) -> None:
+    def get_window_state(self) -> dict[str, Any]:
+        screens = 1
+        if self._window and os.name == "nt":
+            try:
+                from System.Windows.Forms import Screen  # type: ignore[import-not-found]
+
+                screens = len(list(Screen.AllScreens))
+            except Exception:
+                screens = 1
+        return {"fullscreen": self._fullscreen, "screens": screens}
+
+    def toggle_fullscreen(self) -> dict[str, Any]:
         if not self._window:
-            return
+            return {"fullscreen": self._fullscreen}
         self._fullscreen = not self._fullscreen
-        self._window.toggle_fullscreen()
+        target_fullscreen = self._fullscreen
+
+        def _apply() -> None:
+            try:
+                if os.name == "nt":
+                    native = getattr(self._window, "native", None)
+                    if native is not None:
+                        from System.Drawing import Point, Size  # type: ignore[import-not-found]
+                        from System.Windows.Forms import (  # type: ignore[import-not-found]
+                            FormBorderStyle,
+                            FormWindowState,
+                            Screen,
+                        )
+
+                        screen = Screen.FromControl(native)
+                        native.FormBorderStyle = getattr(FormBorderStyle, "None")
+                        if native.WindowState == FormWindowState.Maximized:
+                            native.WindowState = FormWindowState.Normal
+
+                        if target_fullscreen:
+                            bounds = screen.Bounds
+                            native.Location = Point(bounds.X, bounds.Y)
+                            native.Size = Size(bounds.Width, bounds.Height)
+                        else:
+                            area = screen.WorkingArea
+                            w = min(WINDOW_WIDTH, max(MIN_WIDTH, area.Width - 100))
+                            h = min(WINDOW_HEIGHT, max(MIN_HEIGHT, area.Height - 100))
+                            native.Size = Size(int(w), int(h))
+                            native.Location = Point(
+                                int(area.X + (area.Width - w) // 2),
+                                int(area.Y + (area.Height - h) // 2),
+                            )
+                        return
+                self._window.toggle_fullscreen()
+            except Exception:
+                logging.warning("toggle_fullscreen failed", exc_info=True)
+
+        _run_on_ui_thread(self._window, _apply)
+        return {"fullscreen": self._fullscreen}
+
+    def move_to_next_screen(self) -> dict[str, Any]:
+        if not self._window or os.name != "nt":
+            return {"moved": False, "screenIndex": 0, "totalScreens": 1}
+
+        result: dict[str, Any] = {"moved": False, "screenIndex": 0, "totalScreens": 1}
+        is_fs = self._fullscreen
+
+        def _move() -> None:
+            try:
+                native = getattr(self._window, "native", None)
+                if native is None:
+                    return
+                from System.Drawing import Point, Size  # type: ignore[import-not-found]
+                from System.Windows.Forms import (  # type: ignore[import-not-found]
+                    FormWindowState,
+                    Screen,
+                )
+
+                screens = list(Screen.AllScreens)
+                total = len(screens)
+                result["totalScreens"] = total
+                if total <= 1:
+                    return
+
+                current = Screen.FromControl(native)
+                curr_idx = 0
+                for idx, scr in enumerate(screens):
+                    if scr.DeviceName == current.DeviceName:
+                        curr_idx = idx
+                        break
+
+                next_idx = (curr_idx + 1) % total
+                target = screens[next_idx]
+
+                if native.WindowState == FormWindowState.Maximized:
+                    native.WindowState = FormWindowState.Normal
+
+                if is_fs:
+                    bounds = target.Bounds
+                    native.Location = Point(bounds.X, bounds.Y)
+                    native.Size = Size(bounds.Width, bounds.Height)
+                else:
+                    area = target.WorkingArea
+                    w = min(native.Width, area.Width)
+                    h = min(native.Height, area.Height)
+                    native.Size = Size(int(w), int(h))
+                    native.Location = Point(
+                        int(area.X + (area.Width - w) // 2),
+                        int(area.Y + (area.Height - h) // 2),
+                    )
+
+                result["moved"] = True
+                result["screenIndex"] = next_idx
+            except Exception:
+                logging.warning("move_to_next_screen failed", exc_info=True)
+
+        _run_on_ui_thread(self._window, _move)
+        return result
+
+    def start_drag(self) -> None:
+        if not self._window or self._fullscreen or os.name != "nt":
+            return
+
+        def _drag() -> None:
+            try:
+                native = getattr(self._window, "native", None)
+                if native is None:
+                    return
+                import ctypes
+
+                hwnd = int(native.Handle.ToInt64())
+                ctypes.windll.user32.ReleaseCapture()
+                ctypes.windll.user32.SendMessageW(hwnd, 0x00A1, 2, 0)
+            except Exception:
+                pass
+
+        _run_on_ui_thread(self._window, _drag)
 
     def minimize(self) -> None:
         if self._window:
@@ -726,7 +853,7 @@ def main(argv: list[str] | None = None) -> None:
         width=WINDOW_WIDTH,
         height=WINDOW_HEIGHT,
         min_size=(MIN_WIDTH, MIN_HEIGHT),
-        resizable=False,
+        resizable=True,
         frameless=True,
         easy_drag=False,
         fullscreen=True,
