@@ -10,7 +10,7 @@ import {
   FaWhatsapp,
 } from "react-icons/fa";
 import { FaXTwitter, FaXmark } from "react-icons/fa6";
-import { toast } from "react-toastify";
+import { showToast } from "@/lib/toast";
 import AppImage from "@/components/ui/AppImage";
 import generateMovieAvatar from "@/lib/generateMovieAvatar";
 import { encodeId } from "@/lib/hash";
@@ -96,12 +96,12 @@ export default function ShareButton({
     try {
       await navigator.clipboard.writeText(value);
       setCopiedType(kind);
-      toast.success(
+      showToast.success(
         kind === "url" ? "Link copied to clipboard!" : "Share message copied!",
       );
       setTimeout(() => setCopiedType(null), 1800);
     } catch {
-      toast.error("Failed to copy to clipboard.");
+      showToast.error("Failed to copy to clipboard.");
     }
   };
 

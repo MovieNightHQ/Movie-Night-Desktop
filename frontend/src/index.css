@@ -171,9 +171,11 @@ h6 {
   --toastify-toast-min-height: 50px;
   --toastify-toast-padding: 12px 36px 12px 14px;
   --toastify-font-family: var(--font-roboto), sans-serif;
+  --toastify-z-index: 99998;
 }
 
 .Toastify__toast-container {
+  z-index: 99998 !important;
   padding: 16px !important;
   max-width: calc(100vw - 24px) !important;
 }

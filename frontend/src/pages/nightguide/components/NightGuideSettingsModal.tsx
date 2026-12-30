@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaEye, FaEyeSlash, FaKey, FaXmark } from "react-icons/fa6";
 import { IoCloudOutline, IoSparkles } from "react-icons/io5";
-import { toast } from "react-toastify";
+import { showToast } from "@/lib/toast";
 import { type NightGuideMode, useChatStore } from "@/store/useChatStore";
 
 interface NightGuideSettingsModalProps {
@@ -43,13 +43,13 @@ export default function NightGuideSettingsModal({
 
   const handleSave = () => {
     if (modeDraft === "custom" && !keyDraft.trim()) {
-      toast.error("Please enter your Gemini API key or switch to MovieNight AI.");
+      showToast.error("Please enter your Gemini API key or switch to MovieNight AI.");
       return;
     }
     setAiMode(modeDraft);
     setCustomApiKey(keyDraft.trim());
     setPersonalPrompt(promptDraft.trim());
-    toast.success("NightGuide settings saved!");
+    showToast.success("NightGuide settings saved!");
     onClose();
   };
 

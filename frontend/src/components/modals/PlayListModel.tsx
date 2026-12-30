@@ -11,7 +11,7 @@ import {
 import { useUserStore } from "@/store/useUserStore";
 import { CgPlayListAdd, CgPlayListCheck } from "react-icons/cg";
 import { FaTimes, FaGlobe, FaLock, FaLink } from "react-icons/fa";
-import { toast } from "react-toastify";
+import { showToast } from "@/lib/toast";
 
 export default function PlaylistModel({
   movieID,
@@ -112,15 +112,15 @@ function PlayListModel({
       );
 
       if (!data || data.error) {
-        toast.error(data?.error || "Something went wrong");
+        showToast.error(data?.error || "Something went wrong");
         return false;
       }
 
-      toast.success("Added to playlist successfully 🎉");
+      showToast.success("Added to playlist");
       setIsPlaylist(true);
       return true;
     } catch (err: any) {
-      toast.error(err.message || "Unexpected error");
+      showToast.error(err.message || "Unexpected error");
       return false;
     }
   };
@@ -327,7 +327,7 @@ export function PlaylistsUI({
       onPlaylistCreated(data);
       reset();
       setShowForm(false);
-      toast.success("Playlist created successfully! 🎉");
+      showToast.success("Playlist created successfully!");
     } catch (err: any) {
       setServerError(err.message || "An unexpected error occurred");
     }

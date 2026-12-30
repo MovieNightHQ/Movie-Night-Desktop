@@ -8,7 +8,7 @@ import {
   addBookMark,
   UpdateBookMark,
 } from "@/services/bookmarkService";
-import { toast } from "react-toastify";
+import { showToast } from "@/lib/toast";
 import { FaBookmark, FaPlay, FaRegBookmark, FaTimes } from "react-icons/fa";
 import { MdOutlineAccessTimeFilled } from "react-icons/md";
 import { IoCheckmarkCircle, IoCloseCircle } from "react-icons/io5";
@@ -51,22 +51,22 @@ export default function BookMarkModel({
   const handleRemoveFromBookmark = async () => {
     const result = await removeBookMark(movieID);
     if (result.success) {
-      toast.success("Removed from Bookmark 🗑");
+      showToast.success("Removed from bookmarks");
       setBookmark(false);
       setStatus("");
     } else {
-      toast.error("Failed to remove ❌");
+      showToast.error("Failed to remove bookmark");
     }
   };
 
   const handleUpdateBookmark = async (newStatus: string) => {
     const result = await UpdateBookMark(movieID, newStatus);
     if (result.success) {
-      toast.success(`Bookmark updated to "${newStatus}" 🎬`);
+      showToast.success(`Bookmark updated to "${newStatus}"`);
       setBookmark(true);
       setStatus(newStatus);
     } else {
-      toast.error("Failed to update ❌");
+      showToast.error("Failed to update bookmark");
     }
   };
 
@@ -81,11 +81,11 @@ export default function BookMarkModel({
       newStatus
     );
     if (result.success) {
-      toast.success(`Added to Bookmark as "${newStatus}" ✅`);
+      showToast.success(`Added to bookmarks as "${newStatus}"`);
       setBookmark(true);
       setStatus(newStatus);
     } else {
-      toast.error("Failed to add ❌");
+      showToast.error("Failed to add bookmark");
     }
   };
 
