@@ -23,6 +23,16 @@ try:
 except ImportError:
     curl_requests = None  # type: ignore[assignment]
 
+_thread_local = threading.local()
+
+
+def _get_curl_session() -> Any:
+    session = getattr(_thread_local, "curl_session", None)
+    if session is None and curl_requests is not None:
+        session = curl_requests.Session(impersonate="chrome")
+        _thread_local.curl_session = session
+    return session
+
 DEFAULT_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -68,11 +78,11 @@ def _build_headers(
 
 
 def _fetch_bytes(url: str, headers: dict[str, str], timeout: int = 20) -> bytes:
-    if curl_requests is not None:
-        resp = curl_requests.get(
+    session = _get_curl_session()
+    if session is not None:
+        resp = session.get(
             url,
             headers=headers,
-            impersonate="chrome",
             timeout=timeout,
             allow_redirects=True,
         )
