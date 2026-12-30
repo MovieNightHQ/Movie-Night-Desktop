@@ -43,6 +43,19 @@
 
 ---
 
+## 🌟 MovieNightHQ Ecosystem
+
+**Movie Night Desktop** is part of the **[MovieNightHQ](https://github.com/MovieNightHQ)** ecosystem:
+
+| Project | Link | Description |
+| :--- | :--- | :--- |
+| 🌐 **Web App** | [Movie-Night](https://github.com/MovieNightHQ/Movie-Night) • [Live Demo](https://mymovienight.vercel.app/) | Browser-based cinema & discovery web application. |
+| 📱 **Mobile App** | [Movie-Night-App](https://github.com/MovieNightHQ/Movie-Night-App) | Mobile application for iOS and Android. |
+| 🖥️ **Desktop App** | [Movie-Night-Desktop](https://github.com/MovieNightHQ/Movie-Night-Desktop) *(This Repo)* | Native Windows desktop shell (`v0.2.0`) with AdShield & hotkeys. |
+| 🎞️ **TMDB SDK** | [MovieNight-TMDB-SDK](https://github.com/MovieNightHQ/MovieNight-TMDB-SDK) • [npm](https://www.npmjs.com/package/@movienighthq/tmdb) | Typed TMDB API & image URL SDK (`@movienighthq/tmdb`). |
+
+---
+
 ## ✨ Key Features
 
 - **Native Frameless Desktop Shell:** Custom React window controls (`Minimize`, `Restore / Fullscreen`, `Drag`, `Multi-Monitor Display Switch`, and `Exit`) running on Edge WebView2 with persistent `AppData` storage.
