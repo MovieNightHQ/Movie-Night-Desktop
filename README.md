@@ -2,11 +2,11 @@
 
   <img src="frontend/public/favicon.png" alt="Movie Night Logo" width="100" height="100" />
 
-  # 🎬 Movie Night Desktop
+  <h1>🎬 Movie Night Desktop</h1>
 
-  **The Cinema Experience, Reimagined for Windows.**
+  <p><strong>The Cinema Experience, Reimagined for Windows.</strong></p>
 
-  A fast, native Windows desktop application for exploring movies, TV series, actor biographies, custom playlists, and AI recommendations. Built with **React 19**, **Vite 8**, **TypeScript**, **Tailwind CSS v4**, and packaged into a compact standalone `.exe` (~26 MB) with **Python 3.10+**, **PyWebView (Edge WebView2)**, and **PyInstaller**.
+  <p>A fast, native Windows desktop application for exploring movies, TV series, actor biographies, custom playlists, and AI recommendations. Built with <strong>React 19</strong>, <strong>Vite 8</strong>, <strong>TypeScript</strong>, <strong>Tailwind CSS v4</strong>, and packaged into a compact standalone <code>.exe</code> (~26 MB) with <strong>Python 3.10+</strong>, <strong>PyWebView (Edge WebView2)</strong>, and <strong>PyInstaller</strong>.</p>
 
   [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
   [![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite)](https://vite.dev/)
@@ -105,6 +105,10 @@ graph TD
 ### 2. Install Dependencies
 
 ```bash
+# Clone the repository
+git clone https://github.com/MovieNightHQ/Movie-Night-Desktop.git
+cd Movie-Night-Desktop
+
 # Install Python desktop package + dev/build tools
 pip install -e ".[build,dev]"
 
@@ -197,7 +201,8 @@ Outputs:
 
 ## 🤝 Contributing & Community
 
-Contributions, bug reports, and feature ideas are welcome!
+Developed with ❤️ by **[Abdo Omran](https://github.com/Abdo-omran2206)** & **[MovieNightHQ](https://github.com/MovieNightHQ)**.
+
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before submitting a pull request.
 - Join the **[MovieNight Community Discord](https://discord.gg/rx79nZDU9)** for support, movie discussions, and release updates.
 - Review release notes in [CHANGELOG.md](CHANGELOG.md).
@@ -207,6 +212,6 @@ Contributions, bug reports, and feature ideas are welcome!
 
 ## 📄 License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+Movie Night Desktop is open source under the [MIT License](LICENSE). You may use, copy, modify, distribute, sublicense, and sell the software, provided the copyright and permission notice are included with copies or substantial portions. The software is provided **“as is,” without warranty**, and the authors are not liable for claims or damages. See the [full license text](LICENSE).
 
-Copyright © 2026 **[MovieNightHQ](https://github.com/MovieNightHQ)**.
+This license applies to this repository; third-party libraries, APIs, movie data, artwork, and trademarks remain subject to their owners' terms. This product uses the TMDB API but is not endorsed or certified by TMDB.
